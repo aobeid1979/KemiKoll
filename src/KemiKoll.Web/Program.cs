@@ -7,6 +7,7 @@ using KemiKoll.Infrastructure.Persistence;
 using KemiKoll.Web;
 using KemiKoll.Web.Components;
 using KemiKoll.Web.Development;
+using KemiKoll.Web.Exports;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -74,12 +75,11 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 
-// Download the inventory as an Excel file (the "Export to Excel" button on /products).
-// ?q= and ?filter= are the search text and quick filter shown on the list, so the file has what the user sees.
-app.MapGet("/products/export.xlsx", async (ExportInventory export, string? q, ProductFilter? filter, CancellationToken cancellationToken) =>
+// Download the inventory as an Excel file. The export page (/products/export) is a form that
+// sends its options here; see ExportQuery for the parameter names.
+app.MapGet("/products/export.xlsx", async (ExportInventory export, [AsParameters] ExportQuery query, CancellationToken cancellationToken) =>
 {
-    var selection = new InventorySelection(q, filter ?? ProductFilter.All);
-    var file = await export.ToExcelAsync(selection, cancellationToken);
+    var file = await export.ToExcelAsync(query.ToSelection(), cancellationToken);
     return Results.File(file.Content, file.ContentType, file.FileName);
 });
 

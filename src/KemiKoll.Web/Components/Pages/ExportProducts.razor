@@ -1,0 +1,91 @@
+@page "/products/export"
+@using KemiKoll.Application.Exports
+@using KemiKoll.Application.Products
+
+@*
+    The export page: choose which products go into the file and in which order, like the
+    options when exporting a bank statement. A plain HTML form (method GET): pressing
+    "Download" asks /products/export.xlsx for the file, with every option in the address.
+    No interactivity needed. Opened from the product list with its search and quick filter
+    already filled in (?q=…&filter=…).
+*@
+
+<PageTitle>Export – KemiKoll</PageTitle>
+
+<h1>Export inventory</h1>
+<p class="intro">Choose what goes into the file. Empty fields mean "no limit".</p>
+
+<form class="export-form" method="get" action="products/export.xlsx">
+    <fieldset>
+        <legend>Products</legend>
+        <div class="field">
+            <label for="filter">Show</label>
+            <select id="filter" name="filter">
+                <option value="All" selected="@(Filter == ProductFilter.All)">All products</option>
+                <option value="NeedsAttention" selected="@(Filter == ProductFilter.NeedsAttention)">Needs attention (data sheet missing or due for review)</option>
+                <option value="Hazardous" selected="@(Filter == ProductFilter.Hazardous)">Hazardous</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="q">Search</label>
+            <input id="q" name="q" type="search" value="@Q" placeholder="Name, supplier or code, e.g. aspen H225" />
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Dates</legend>
+        <div class="range">
+            <span class="range-label">Data sheet revision</span>
+            <label>From <input type="date" name="revisionFrom" /></label>
+            <label>To <input type="date" name="revisionTo" /></label>
+        </div>
+        <p class="hint">A revision range leaves out products without a data sheet.</p>
+        <div class="range">
+            <span class="range-label">Added</span>
+            <label>From <input type="date" name="addedFrom" /></label>
+            <label>To <input type="date" name="addedTo" /></label>
+        </div>
+        <div class="range">
+            <span class="range-label">Last edited</span>
+            <label>From <input type="date" name="changedFrom" /></label>
+            <label>To <input type="date" name="changedTo" /></label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Order</legend>
+        <div class="field">
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+                <option value="@InventorySort.Name">Product name (A–Z)</option>
+                <option value="@InventorySort.Supplier">Supplier (A–Z)</option>
+                <option value="@InventorySort.RevisionDate">Revision date (oldest first)</option>
+                <option value="@InventorySort.LastChanged">Last edited (newest first)</option>
+            </select>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Format</legend>
+        <label class="format"><input type="radio" name="format" value="xlsx" checked /> Excel (.xlsx)</label>
+        <label class="format disabled"><input type="radio" disabled /> PDF (coming soon)</label>
+    </fieldset>
+
+    <div class="actions">
+        <button type="submit" class="primary">Download</button>
+        <a href="products">Back to the product list</a>
+    </div>
+</form>
+
+@code {
+    /// <summary>Search text from the product list (?q=).</summary>
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? Q { get; set; }
+
+    /// <summary>Quick filter from the product list (?filter=).</summary>
+    [SupplyParameterFromQuery(Name = "filter")]
+    public string? FilterText { get; set; }
+
+    private ProductFilter Filter =>
+        Enum.TryParse<ProductFilter>(FilterText, out var filter) ? filter : ProductFilter.All;
+}
