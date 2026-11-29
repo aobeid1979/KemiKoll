@@ -19,8 +19,8 @@ public sealed class ExportInventory(
     /// <summary>The MIME type of .xlsx files.</summary>
     public const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-    /// <summary>Creates the Excel file with the selected products, sorted by name.</summary>
-    /// <param name="selection">Which products: the same search and quick filter as on the list. <see langword="null"/> = all.</param>
+    /// <summary>Creates the Excel file with the selected products, in the selected order.</summary>
+    /// <param name="selection">Which products and in which order. <see langword="null"/> = all, sorted by name.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <returns>The file, named after today's date.</returns>
     public async Task<ExportedFile> ToExcelAsync(InventorySelection? selection = null, CancellationToken cancellationToken = default)
@@ -28,7 +28,7 @@ public sealed class ExportInventory(
         selection ??= InventorySelection.Everything;
 
         var allProducts = await listProducts.ExecuteAsync(cancellationToken).ConfigureAwait(false);
-        var products = ProductSearch.Filter(allProducts, selection.SearchText, selection.Filter);
+        var products = selection.Apply(allProducts);
         var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
 
         using var output = new MemoryStream();
