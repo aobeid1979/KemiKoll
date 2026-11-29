@@ -17,7 +17,7 @@ namespace KemiKoll.Infrastructure.Exports;
 /// <code>
 /// Row 1  Chemical inventory (kemikalieförteckning)          (title)
 /// Row 2  Exported 2026-11-23 · 11 products · Needs attention   (the selection, when filtered)
-/// Row 4  Product | Supplier | Hazard statements | …          (bold, filter buttons)
+/// Row 4  Product | Supplier | Hazard statements | …          (the chosen columns; bold, filter buttons)
 /// Row 5… one row per product                                 (header stays visible when scrolling)
 /// </code>
 /// Text is written as inline strings, so the file needs no shared-string table.
@@ -32,17 +32,17 @@ public sealed class OpenXmlInventorySpreadsheetWriter : IInventorySpreadsheetWri
     private const uint DateStyle = 2;
     private const uint TitleStyle = 3;
 
-    // Column header and width (in characters) for columns A, B, C …
-    private static readonly (string Header, double Width)[] ColumnLayout =
-    [
-        ("Product", 32),
-        ("Supplier", 28),
-        ("Hazard statements", 24),
-        ("Pictograms", 22),
-        ("Hazardous", 11),
-        ("Data sheet", 16),
-        ("Revision date", 14),
-    ];
+    // Column width in Excel (about the number of characters).
+    private static double Width(InventoryColumn column) => column switch
+    {
+        InventoryColumn.Product => 32,
+        InventoryColumn.Supplier => 28,
+        InventoryColumn.HazardStatements => 24,
+        InventoryColumn.Pictograms => 22,
+        InventoryColumn.Hazardous => 11,
+        InventoryColumn.DataSheet => 16,
+        _ => 14, // the date columns
+    };
 
     /// <inheritdoc/>
     public void Write(InventorySheet sheet, Stream output)
@@ -51,6 +51,7 @@ public sealed class OpenXmlInventorySpreadsheetWriter : IInventorySpreadsheetWri
         ArgumentNullException.ThrowIfNull(output);
 
         var products = sheet.Products;
+        var columns = sheet.ColumnsToWrite;
 
         using var document = SpreadsheetDocument.Create(output, SpreadsheetDocumentType.Workbook);
         var workbookPart = document.AddWorkbookPart();
@@ -69,27 +70,27 @@ public sealed class OpenXmlInventorySpreadsheetWriter : IInventorySpreadsheetWri
         sheetData.Append(
             NewRow(1, TextCell("A1", "Chemical inventory (kemikalieförteckning)", TitleStyle)),
             NewRow(2, TextCell("A2", subtitle, NormalStyle)),
-            NewRow(HeaderRow, ColumnLayout.Select((column, i) => TextCell(Reference(i, HeaderRow), column.Header, HeaderStyle))));
+            NewRow(HeaderRow, columns.Select((column, i) => TextCell(Reference(i, HeaderRow), InventoryColumns.Header(column), HeaderStyle))));
 
         var rowNumber = HeaderRow;
         foreach (var product in products)
         {
             rowNumber++;
-            sheetData.Append(NewRow(rowNumber, ProductCells(product, rowNumber)));
+            sheetData.Append(NewRow(rowNumber, ProductCells(product, columns, rowNumber)));
         }
 
         // Element order inside <worksheet> is fixed by the file format: views, columns, data, filter.
         worksheetPart.Worksheet = new Worksheet(
             new SheetViews(FrozenHeaderView()),
-            new Columns(ColumnLayout.Select((column, i) => new Column
+            new Columns(columns.Select((column, i) => new Column
             {
                 Min = (uint)(i + 1),
                 Max = (uint)(i + 1),
-                Width = column.Width,
+                Width = Width(column),
                 CustomWidth = true,
             })),
             sheetData,
-            new AutoFilter { Reference = $"A{HeaderRow}:{Reference(ColumnLayout.Length - 1, rowNumber)}" });
+            new AutoFilter { Reference = $"A{HeaderRow}:{Reference(columns.Count - 1, rowNumber)}" });
 
         workbookPart.Workbook.AppendChild(new Sheets(new Sheet
         {
@@ -99,28 +100,22 @@ public sealed class OpenXmlInventorySpreadsheetWriter : IInventorySpreadsheetWri
         }));
     }
 
-    private static IEnumerable<Cell> ProductCells(ProductSummary product, int row)
+    // One cell per chosen column. Date columns hold real dates; an empty date leaves the cell out.
+    private static IEnumerable<Cell> ProductCells(ProductSummary product, IReadOnlyList<InventoryColumn> columns, int row)
     {
-        yield return TextCell(Reference(0, row), product.Name, NormalStyle);
-        yield return TextCell(Reference(1, row), product.Supplier, NormalStyle);
-        yield return TextCell(Reference(2, row), string.Join(", ", product.HazardCodes), NormalStyle);
-        yield return TextCell(Reference(3, row), string.Join(", ", product.PictogramCodes), NormalStyle);
-        yield return TextCell(Reference(4, row), product.IsHazardous ? "Yes" : "No", NormalStyle);
-        yield return TextCell(Reference(5, row), StatusText(product.DataSheetStatus), NormalStyle);
-        if (product.DataSheetRevisionDate is { } revision)
+        for (var i = 0; i < columns.Count; i++)
         {
-            yield return DateCell(Reference(6, row), revision);
+            var column = columns[i];
+            if (!InventoryColumns.IsDate(column))
+            {
+                yield return TextCell(Reference(i, row), InventoryColumns.Text(product, column), NormalStyle);
+            }
+            else if (InventoryColumns.Date(product, column) is { } date)
+            {
+                yield return DateCell(Reference(i, row), date);
+            }
         }
     }
-
-    // The same words as on the product list page.
-    private static string StatusText(DataSheetStatus status) => status switch
-    {
-        DataSheetStatus.UpToDate => "Up to date",
-        DataSheetStatus.DueForReview => "Due for review",
-        DataSheetStatus.Missing => "Missing",
-        _ => "Not required",
-    };
 
     private static Row NewRow(int number, params IEnumerable<Cell> cells) =>
         new(cells) { RowIndex = (uint)number };
