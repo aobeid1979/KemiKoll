@@ -81,4 +81,30 @@ public class MigraDocInventoryPdfWriterTests
 
         Assert.Contains("Exported 2026-11-29 · 0 products", text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Write_Pictograms_AreImages_OnePerCode()
+    {
+        // Two products with two pictograms each (GHS02, GHS08) → four images, and no "GHS02" text.
+        var sheet = new InventorySheet([Product("Skärolja"), Product("Bensin")], ExportDate);
+
+        using var stream = new MemoryStream();
+        new MigraDocInventoryPdfWriter().Write(sheet, stream);
+        stream.Position = 0;
+        using var pdf = PdfDocument.Open(stream);
+        var page = pdf.GetPage(1);
+
+        Assert.Equal(4, page.GetImages().Count());
+        Assert.DoesNotContain("GHS02", page.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Write_UnknownPictogramCode_IsWrittenAsText()
+    {
+        var product = Product("Skärolja") with { PictogramCodes = ["GHS99"] };
+
+        var text = Assert.Single(WriteAndReadPages(new InventorySheet([product], ExportDate)));
+
+        Assert.Contains("GHS99", text, StringComparison.Ordinal);
+    }
 }

@@ -46,6 +46,11 @@
     <EmbeddedResource Include="Exports\Fonts\NotoSans-Bold.ttf" LogicalName="KemiKoll.Fonts.NotoSans-Bold.ttf" />
   </ItemGroup>
 
+  <!-- The GHS pictograms as PNG for the PDF export (PDFsharp cannot draw SVG). Read by PictogramImages. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Exports\Pictograms\GHS0*.png" LogicalName="KemiKoll.Pictograms.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\KemiKoll.Application\KemiKoll.Application.csproj" />
   </ItemGroup>
