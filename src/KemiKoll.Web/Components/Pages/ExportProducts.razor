@@ -66,6 +66,29 @@
     </fieldset>
 
     <fieldset>
+        <legend>Columns</legend>
+        @* The product name is always in the file. A disabled checkbox is not sent, so a hidden field sends it.
+           It also means "the user chose", so unticking every other box gives only the name column. *@
+        <input type="hidden" name="columns" value="@InventoryColumn.Product" />
+        <div class="columns">
+            @foreach (var column in InventoryColumns.All)
+            {
+                <label class="column">
+                    @if (column == InventoryColumn.Product)
+                    {
+                        <input type="checkbox" checked disabled />
+                    }
+                    else
+                    {
+                        <input type="checkbox" name="columns" value="@column" checked="@InventoryColumns.Default.Contains(column)" />
+                    }
+                    @InventoryColumns.Header(column)
+                </label>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset>
         <legend>Format</legend>
         <label class="format"><input type="radio" name="format" value="xlsx" checked /> Excel (.xlsx)</label>
         <label class="format disabled"><input type="radio" disabled /> PDF (coming soon)</label>

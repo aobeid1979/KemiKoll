@@ -79,7 +79,7 @@ app.MapStaticAssets();
 // sends its options here; see ExportQuery for the parameter names.
 app.MapGet("/products/export.xlsx", async (ExportInventory export, [AsParameters] ExportQuery query, CancellationToken cancellationToken) =>
 {
-    var file = await export.ToExcelAsync(query.ToSelection(), cancellationToken);
+    var file = await export.ToExcelAsync(query.ToSelection(), query.ToColumns(), cancellationToken);
     return Results.File(file.Content, file.ContentType, file.FileName);
 });
 

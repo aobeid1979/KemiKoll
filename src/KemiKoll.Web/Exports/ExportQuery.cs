@@ -22,6 +22,10 @@ namespace KemiKoll.Web.Exports;
 /// <param name="ChangedFrom">Earliest date last edited.</param>
 /// <param name="ChangedTo">Latest date last edited.</param>
 /// <param name="Sort">Order of the rows.</param>
+/// <param name="Columns">
+/// The ticked columns, for example <c>columns=Product&amp;columns=Supplier</c>.
+/// Missing (an old link without columns) means the default columns.
+/// </param>
 internal sealed record ExportQuery(
     [FromQuery(Name = "q")] string? Q,
     [FromQuery(Name = "filter")] ProductFilter? Filter,
@@ -31,7 +35,8 @@ internal sealed record ExportQuery(
     [FromQuery(Name = "addedTo")] DateOnly? AddedTo,
     [FromQuery(Name = "changedFrom")] DateOnly? ChangedFrom,
     [FromQuery(Name = "changedTo")] DateOnly? ChangedTo,
-    [FromQuery(Name = "sort")] InventorySort? Sort)
+    [FromQuery(Name = "sort")] InventorySort? Sort,
+    [FromQuery(Name = "columns")] string[]? Columns)
 {
     /// <summary>The options as the Application layer's selection.</summary>
     /// <returns>The selection to export.</returns>
@@ -45,4 +50,14 @@ internal sealed record ExportQuery(
         ChangedFrom,
         ChangedTo,
         Sort ?? InventorySort.Name);
+
+    /// <summary>The ticked columns; unknown names are ignored. <see langword="null"/> = default columns.</summary>
+    /// <returns>The columns, or <see langword="null"/>.</returns>
+    public IEnumerable<InventoryColumn>? ToColumns() =>
+        Columns is null || Columns.Length == 0
+            ? null
+            : Columns
+                .Select(name => Enum.TryParse<InventoryColumn>(name, ignoreCase: true, out var column) ? column : (InventoryColumn?)null)
+                .OfType<InventoryColumn>()
+                .ToList();
 }
