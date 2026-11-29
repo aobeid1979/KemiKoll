@@ -16,6 +16,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Edit and delete products**: "Edit" link in the product list, edit page with the same form and CLP check, delete with confirmation (data sheets are deleted too).
 - **Data sheets on the edit page**: list (newest first, older kept as history), correct revision date and language, remove with confirmation, add a newer version by uploading its PDF — with an offer to take over its H-codes and pictograms when they differ.
 
+- Export page helps choose dates: it shows the dates the products really have under each range, counts the products that will be exported while you choose, and warns (with "Clear dates") instead of downloading an empty file. Also warns when a range has From after To.
 - PDF export shows the pictograms as images (the red GHS diamonds), not as codes.
 - PDF export: "Download PDF" on the export page gives a printable A4 landscape kemikalieförteckning with the same products, columns and filter line as Excel; header row repeated on every page, page numbers in the footer (`MigraDocInventoryPdfWriter`, PDFsharp-MigraDoc 6.2.4, MIT; font Noto Sans, OFL, built in).
 - Export page: choose the columns (product name always included); new optional columns "Added" and "Last edited".
