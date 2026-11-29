@@ -55,6 +55,25 @@ public sealed record InventorySelection(
     /// <summary><see langword="true"/> when nothing is filtered out (the sort order does not matter).</summary>
     public bool IsEverything => Describe() is null;
 
+    /// <summary>
+    /// <see langword="true"/> when a date range has "from" after "to", which can never match.
+    /// The export page warns about it.
+    /// </summary>
+    public bool HasReversedRange =>
+        RevisionFrom > RevisionTo || AddedFrom > AddedTo || ChangedFrom > ChangedTo;
+
+    /// <summary>The same selection without any date limits (the "Clear dates" button).</summary>
+    /// <returns>The selection with every date range removed.</returns>
+    public InventorySelection WithoutDates() => this with
+    {
+        RevisionFrom = null,
+        RevisionTo = null,
+        AddedFrom = null,
+        AddedTo = null,
+        ChangedFrom = null,
+        ChangedTo = null,
+    };
+
     /// <summary>Returns the selected products in the selected order.</summary>
     /// <param name="products">All products, as listed by <see cref="ListProducts"/>.</param>
     /// <returns>The products to export.</returns>

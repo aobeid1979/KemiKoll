@@ -92,4 +92,22 @@ public class InventorySelectionTests
             "Revision until 2022-12-31 · Added from 2026-11-01 · Last edited 2026-11-01 – 2026-11-30",
             selection.Describe());
     }
+
+    [Fact]
+    public void HasReversedRange_FromAfterTo()
+    {
+        Assert.True(new InventorySelection(AddedFrom: new(2026, 12, 1), AddedTo: new(2026, 11, 1)).HasReversedRange);
+        Assert.False(new InventorySelection(AddedFrom: new(2026, 11, 1), AddedTo: new(2026, 11, 1)).HasReversedRange);
+        Assert.False(new InventorySelection(AddedFrom: new(2026, 11, 1)).HasReversedRange);
+    }
+
+    [Fact]
+    public void WithoutDates_KeepsFilterSearchAndSort()
+    {
+        var selection = new InventorySelection("aspen", ProductFilter.Hazardous, RevisionTo: new(2020, 1, 1), AddedFrom: new(2026, 1, 1), Sort: InventorySort.Supplier);
+
+        var cleared = selection.WithoutDates();
+
+        Assert.Equal(new InventorySelection("aspen", ProductFilter.Hazardous, Sort: InventorySort.Supplier), cleared);
+    }
 }
