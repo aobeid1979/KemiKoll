@@ -7,7 +7,7 @@ namespace KemiKoll.Web.Exports;
 
 /// <summary>
 /// The options of the export page, as they arrive in the download address,
-/// for example <c>/products/export.xlsx?filter=NeedsAttention&amp;addedFrom=2026-11-01&amp;sort=Supplier</c>.
+/// for example <c>/products/export.pdf?filter=NeedsAttention&amp;addedFrom=2026-11-01&amp;sort=Supplier</c>.
 /// </summary>
 /// <remarks>
 /// The export page is a normal HTML form (method GET), so every field is a query parameter.

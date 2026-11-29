@@ -75,11 +75,17 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 
-// Download the inventory as an Excel file. The export page (/products/export) is a form that
+// Download the inventory as an Excel or PDF file. The export page (/products/export) is a form that
 // sends its options here; see ExportQuery for the parameter names.
 app.MapGet("/products/export.xlsx", async (ExportInventory export, [AsParameters] ExportQuery query, CancellationToken cancellationToken) =>
 {
     var file = await export.ToExcelAsync(query.ToSelection(), query.ToColumns(), cancellationToken);
+    return Results.File(file.Content, file.ContentType, file.FileName);
+});
+
+app.MapGet("/products/export.pdf", async (ExportInventory export, [AsParameters] ExportQuery query, CancellationToken cancellationToken) =>
+{
+    var file = await export.ToPdfAsync(query.ToSelection(), query.ToColumns(), cancellationToken);
     return Results.File(file.Content, file.ContentType, file.FileName);
 });
 

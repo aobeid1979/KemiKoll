@@ -4,8 +4,8 @@
 
 @*
     The export page: choose which products go into the file and in which order, like the
-    options when exporting a bank statement. A plain HTML form (method GET): pressing
-    "Download" asks /products/export.xlsx for the file, with every option in the address.
+    options when exporting a bank statement. A plain HTML form (method GET): the two buttons
+    ask /products/export.xlsx or /products/export.pdf for the file, with every option in the address.
     No interactivity needed. Opened from the product list with its search and quick filter
     already filled in (?q=…&filter=…).
 *@
@@ -88,14 +88,10 @@
         </div>
     </fieldset>
 
-    <fieldset>
-        <legend>Format</legend>
-        <label class="format"><input type="radio" name="format" value="xlsx" checked /> Excel (.xlsx)</label>
-        <label class="format disabled"><input type="radio" disabled /> PDF (coming soon)</label>
-    </fieldset>
-
+    @* One button per format: "formaction" sends the same options to the PDF address instead. *@
     <div class="actions">
-        <button type="submit" class="primary">Download</button>
+        <button type="submit" class="primary">Download Excel</button>
+        <button type="submit" class="primary" formaction="products/export.pdf">Download PDF</button>
         <a href="products">Back to the product list</a>
     </div>
 </form>
