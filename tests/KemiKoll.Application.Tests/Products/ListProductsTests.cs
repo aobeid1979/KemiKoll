@@ -153,4 +153,26 @@ public class ListProductsTests
         Assert.Empty(summary.MissingPictogramCodes);
         Assert.Empty(summary.UnexpectedPictogramCodes);
     }
+
+    [Fact]
+    public async Task ExecuteAsync_DatesAreLocalCalendarDays()
+    {
+        // 23:30 UTC on 22 Nov is 00:30 on 23 Nov in Swedish winter time (UTC+1).
+        var addedAt = new DateTimeOffset(2026, 11, 22, 23, 30, 0, TimeSpan.Zero);
+        var product = ChemicalProduct.Create("Acetone", "Supplier", addedAt: addedAt);
+        product.Update("Acetone", "Other AB", [], [], addedAt.AddDays(2));
+        _products.Products.Add(product);
+        var list = new ListProducts(_products, _sheets, new SwedishWinterTime());
+
+        var summary = Assert.Single(await list.ExecuteAsync());
+
+        Assert.Equal(new DateOnly(2026, 11, 23), summary.AddedOn);
+        Assert.Equal(new DateOnly(2026, 11, 25), summary.LastChangedOn);
+    }
+
+    private sealed class SwedishWinterTime : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone { get; } =
+            TimeZoneInfo.CreateCustomTimeZone("UTC+1", TimeSpan.FromHours(1), "UTC+1", "UTC+1");
+    }
 }

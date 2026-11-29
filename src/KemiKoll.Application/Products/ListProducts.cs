@@ -39,6 +39,8 @@ public enum DataSheetStatus
 /// <param name="DataSheetRevisionDate">Revision date of the latest data sheet, or <see langword="null"/> if there is none.</param>
 /// <param name="MissingPictogramCodes">Pictograms the hazard statements require but the product does not have (CLP).</param>
 /// <param name="UnexpectedPictogramCodes">Pictograms the product has but none of its hazard statements require.</param>
+/// <param name="AddedOn">The local date the product was added.</param>
+/// <param name="LastChangedOn">The local date the product details were last changed.</param>
 public sealed record ProductSummary(
     Guid Id,
     string Name,
@@ -49,7 +51,9 @@ public sealed record ProductSummary(
     DataSheetStatus DataSheetStatus,
     DateOnly? DataSheetRevisionDate,
     IReadOnlyList<string> MissingPictogramCodes,
-    IReadOnlyList<string> UnexpectedPictogramCodes);
+    IReadOnlyList<string> UnexpectedPictogramCodes,
+    DateOnly AddedOn = default,
+    DateOnly LastChangedOn = default);
 
 /// <summary>
 /// Use case: list all chemical products in the inventory, with the state of their data sheets.
@@ -97,10 +101,16 @@ public sealed class ListProducts(
                     GetStatus(product.IsHazardous, latestSheet, today, policy),
                     latestSheet?.RevisionDate,
                     pictogramRequirement.MissingFrom(product.Pictograms).Select(p => p.ToCode()).ToList(),
-                    pictogramRequirement.UnexpectedIn(product.Pictograms).Select(p => p.ToCode()).ToList());
+                    pictogramRequirement.UnexpectedIn(product.Pictograms).Select(p => p.ToCode()).ToList(),
+                    LocalDate(product.AddedAt),
+                    LocalDate(product.LastChangedAt));
             })
             .ToList();
     }
+
+    // Stored in UTC; filters work on the local calendar day (a product added 00:30 Swedish time is "today").
+    private DateOnly LocalDate(DateTimeOffset time) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, timeProvider.LocalTimeZone).DateTime);
 
     private static DataSheetStatus GetStatus(bool isHazardous, SafetyDataSheet? latestSheet, DateOnly today, ReviewPolicy policy)
     {

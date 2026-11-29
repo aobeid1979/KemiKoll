@@ -14,9 +14,8 @@
 <div class="page-header">
     <h1>Chemical products</h1>
     <div class="header-actions">
-        @* A normal download link: "download" and data-enhance-nav="false" keep Blazor from handling it as a page. *@
-        <a class="button secondary" href="@ExportUrl" download data-enhance-nav="false"
-           title="Exports the products shown in the list">Export to Excel</a>
+        @* Opens the export page with the list's search and quick filter already filled in. *@
+        <a class="button secondary" href="@ExportUrl">Export…</a>
         <a class="button" href="products/new">+ Add product</a>
     </div>
 </div>
@@ -151,7 +150,7 @@ else
 
     private IReadOnlyList<ProductSummary> VisibleProducts => ProductSearch.Filter(_products ?? [], _searchText, _filter);
 
-    // The export link carries the current search and quick filter, so the file has what the list shows.
+    // The export page starts with the list's current search and quick filter.
     private string ExportUrl
     {
         get
@@ -167,7 +166,7 @@ else
                 query.Add("filter=" + _filter);
             }
 
-            return query.Count == 0 ? "products/export.xlsx" : "products/export.xlsx?" + string.Join("&", query);
+            return query.Count == 0 ? "products/export" : "products/export?" + string.Join("&", query);
         }
     }
 
