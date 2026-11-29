@@ -63,10 +63,7 @@ public sealed class OpenXmlInventorySpreadsheetWriter : IInventorySpreadsheetWri
         var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
         var sheetData = new SheetData();
 
-        var exported = sheet.ExportDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var subtitle = sheet.Selection is null
-            ? $"Exported {exported} · {products.Count} products"
-            : $"Exported {exported} · {products.Count} products · {sheet.Selection}";
+        var subtitle = sheet.Subtitle();
         sheetData.Append(
             NewRow(1, TextCell("A1", "Chemical inventory (kemikalieförteckning)", TitleStyle)),
             NewRow(2, TextCell("A2", subtitle, NormalStyle)),

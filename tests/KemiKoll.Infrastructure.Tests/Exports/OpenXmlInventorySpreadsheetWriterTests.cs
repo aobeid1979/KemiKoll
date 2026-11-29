@@ -92,7 +92,7 @@ public class OpenXmlInventorySpreadsheetWriterTests
     {
         var cells = WriteAndRead(new InventorySheet([Bensin], ExportDate, "Hazardous · Search: aspen"));
 
-        Assert.Equal("Exported 2026-11-23 · 1 products · Hazardous · Search: aspen", Text(cells, "A2"));
+        Assert.Equal("Exported 2026-11-23 · 1 product · Hazardous · Search: aspen", Text(cells, "A2"));
     }
 
     [Fact]

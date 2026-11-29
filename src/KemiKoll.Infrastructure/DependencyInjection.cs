@@ -19,7 +19,7 @@ namespace KemiKoll.Infrastructure;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the PDF reader, the Excel writer and the repositories: PostgreSQL when a connection string
+    /// Registers the PDF reader, the Excel and PDF writers and the repositories: PostgreSQL when a connection string
     /// is given, otherwise the in-memory versions.
     /// </summary>
     /// <param name="services">The service collection of the application.</param>
@@ -35,8 +35,9 @@ public static class DependencyInjection
         // Reading PDF files does not depend on the storage choice. No state, so one shared instance.
         services.AddSingleton<IPdfTextReader, PdfPigTextReader>();
 
-        // Writing Excel files does not depend on the storage choice either.
+        // Writing Excel and PDF files does not depend on the storage choice either.
         services.AddSingleton<IInventorySpreadsheetWriter, OpenXmlInventorySpreadsheetWriter>();
+        services.AddSingleton<IInventoryPdfWriter, MigraDocInventoryPdfWriter>();
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {
