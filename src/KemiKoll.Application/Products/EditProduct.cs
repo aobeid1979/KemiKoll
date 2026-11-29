@@ -69,7 +69,12 @@ public sealed record UpdateProductResult
 /// <param name="products">Where products are stored.</param>
 /// <param name="sheets">Where safety data sheets are stored; deleted together with their product.</param>
 /// <param name="timeProvider">Gives the time of a change. Injected so tests can use a fixed time.</param>
-public sealed class EditProduct(IProductRepository products, ISafetyDataSheetRepository sheets, TimeProvider timeProvider)
+/// <param name="files">Where the data sheets' PDF files are stored; deleted together with the product.</param>
+public sealed class EditProduct(
+    IProductRepository products,
+    ISafetyDataSheetRepository sheets,
+    TimeProvider timeProvider,
+    IDataSheetFileStore files)
 {
     /// <summary>Loads a product for the edit form.</summary>
     /// <param name="id">The product id.</param>
@@ -132,14 +137,19 @@ public sealed class EditProduct(IProductRepository products, ISafetyDataSheetRep
         return saved ? UpdateProductResult.Success() : UpdateProductResult.Missing();
     }
 
-    /// <summary>Deletes a product together with its safety data sheets.</summary>
+    /// <summary>Deletes a product together with its safety data sheets and their PDF files.</summary>
     /// <param name="id">The product id.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <returns><see langword="true"/> if deleted; <see langword="false"/> if it did not exist.</returns>
     public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        // The database would also delete the data sheets (cascade), but the in-memory storage
-        // would not; deleting them explicitly gives the same result with every storage.
+        // The database would also delete the data sheets and files (cascade), but the in-memory
+        // storage would not; deleting them explicitly gives the same result with every storage.
+        foreach (var sheet in await sheets.ListForProductAsync(id, cancellationToken).ConfigureAwait(false))
+        {
+            await files.DeleteAsync(sheet.Id, cancellationToken).ConfigureAwait(false);
+        }
+
         await sheets.DeleteForProductAsync(id, cancellationToken).ConfigureAwait(false);
         return await products.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
     }

@@ -9,9 +9,10 @@ public class ManageDataSheetsTests
     private static readonly Guid ProductId = Guid.NewGuid();
 
     private readonly FakeSafetyDataSheetRepository _sheets = new();
+    private readonly FakeDataSheetFileStore _files = new();
     private readonly ManageDataSheets _manage;
 
-    public ManageDataSheetsTests() => _manage = new ManageDataSheets(_sheets);
+    public ManageDataSheetsTests() => _manage = new ManageDataSheets(_sheets, _files);
 
     private SafetyDataSheet AddSheet(DateOnly revisionDate, Guid? productId = null, string languageCode = "sv")
     {
@@ -85,5 +86,16 @@ public class ManageDataSheetsTests
         Assert.True(await _manage.RemoveAsync(mistake.Id));
         Assert.Equal(keep, Assert.Single(_sheets.Sheets));
         Assert.False(await _manage.RemoveAsync(mistake.Id));
+    }
+
+    [Fact]
+    public async Task RemoveAsync_AlsoRemovesTheFile()
+    {
+        var mistake = AddSheet(new DateOnly(2025, 8, 7));
+        _files.Files[mistake.Id] = FakeDataSheetFileStore.SamplePdf;
+
+        await _manage.RemoveAsync(mistake.Id);
+
+        Assert.Empty(_files.Files);
     }
 }

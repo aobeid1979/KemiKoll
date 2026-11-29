@@ -9,13 +9,14 @@ public class AddSafetyDataSheetTests
 {
     private readonly FakeProductRepository _products = new();
     private readonly FakeSafetyDataSheetRepository _sheets = new();
+    private readonly FakeDataSheetFileStore _files = new();
     private readonly AddSafetyDataSheet _addSheet;
     private readonly ChemicalProduct _product = ChemicalProduct.Create("Acetone", "Supplier");
 
     public AddSafetyDataSheetTests()
     {
         _products.Products.Add(_product);
-        _addSheet = new AddSafetyDataSheet(_products, _sheets);
+        _addSheet = new AddSafetyDataSheet(_products, _sheets, _files);
     }
 
     [Fact]
@@ -59,5 +60,25 @@ public class AddSafetyDataSheetTests
     public async Task ExecuteAsync_NullCommand_Throws()
     {
         await Assert.ThrowsAsync<ArgumentNullException>(() => _addSheet.ExecuteAsync(null!));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WithPdf_StoresTheFile()
+    {
+        var result = await _addSheet.ExecuteAsync(
+            new AddSafetyDataSheetCommand(_product.Id, new DateOnly(2025, 3, 10), "sv", "acetone.pdf", FakeDataSheetFileStore.SamplePdf));
+
+        Assert.Equal(FakeDataSheetFileStore.SamplePdf, _files.Files[result.SheetId!.Value]);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_FileNotPdf_SavesNothing()
+    {
+        var result = await _addSheet.ExecuteAsync(
+            new AddSafetyDataSheetCommand(_product.Id, new DateOnly(2025, 3, 10), "sv", "acetone.pdf", "hello"u8.ToArray()));
+
+        Assert.Equal("The data sheet file is not a PDF.", Assert.Single(result.Errors));
+        Assert.Empty(_sheets.Sheets);
+        Assert.Empty(_files.Files);
     }
 }

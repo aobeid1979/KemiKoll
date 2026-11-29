@@ -21,6 +21,9 @@ public sealed class KemiKollDbContext(DbContextOptions<KemiKollDbContext> option
     /// <summary>The safety data sheets (table <c>safety_data_sheets</c>).</summary>
     public DbSet<SafetyDataSheet> SafetyDataSheets => Set<SafetyDataSheet>();
 
+    /// <summary>The PDF files of the safety data sheets (table <c>safety_data_sheet_files</c>).</summary>
+    public DbSet<StoredDataSheetFile> DataSheetFiles => Set<StoredDataSheetFile>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

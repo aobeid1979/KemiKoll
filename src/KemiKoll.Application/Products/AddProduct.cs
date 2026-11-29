@@ -33,7 +33,11 @@ public sealed record AddProductCommand(
 /// <param name="RevisionDate">The revision date printed on the data sheet.</param>
 /// <param name="LanguageCode">Two-letter language code, for example "sv".</param>
 /// <param name="FileName">The original PDF file name.</param>
-public sealed record NewDataSheet(DateOnly RevisionDate, string LanguageCode, string FileName);
+/// <param name="Pdf">
+/// The PDF file itself, stored so it can be opened later; <see langword="null"/> when only
+/// the facts are registered (for example in tests or data entered by hand).
+/// </param>
+public sealed record NewDataSheet(DateOnly RevisionDate, string LanguageCode, string FileName, byte[]? Pdf = null);
 
 /// <summary>
 /// The outcome of adding a product: the new product id, a list of error messages
@@ -84,7 +88,12 @@ public sealed record AddProductResult
 /// <param name="repository">Where products are stored.</param>
 /// <param name="sheets">Where safety data sheets are stored, when the command includes one.</param>
 /// <param name="timeProvider">Gives the time the product is added. Injected so tests can use a fixed time.</param>
-public sealed class AddProduct(IProductRepository repository, ISafetyDataSheetRepository sheets, TimeProvider timeProvider)
+/// <param name="files">Where the PDF file of the data sheet is stored, when the command includes one.</param>
+public sealed class AddProduct(
+    IProductRepository repository,
+    ISafetyDataSheetRepository sheets,
+    TimeProvider timeProvider,
+    IDataSheetFileStore files)
 {
     /// <summary>
     /// Validates the input, creates the product and saves it, together with its data sheet if one is given.
@@ -115,6 +124,10 @@ public sealed class AddProduct(IProductRepository repository, ISafetyDataSheetRe
         // The data sheet is validated BEFORE anything is saved, so an invalid data sheet
         // never leaves a product behind without it.
         var sheet = product is null ? null : CreateDataSheet(product.Id, command.DataSheet, errors);
+        if (command.DataSheet?.Pdf is { } pdf && DataSheetFileRules.Check(pdf) is { } fileError)
+        {
+            errors.Add("Data sheet – " + fileError);
+        }
 
         if (product is null || errors.Count > 0)
         {
@@ -137,6 +150,12 @@ public sealed class AddProduct(IProductRepository repository, ISafetyDataSheetRe
         if (sheet is not null)
         {
             await sheets.AddAsync(sheet, cancellationToken).ConfigureAwait(false);
+
+            // The file is saved after the data sheet it belongs to (the database links them).
+            if (command.DataSheet?.Pdf is { } file)
+            {
+                await files.SaveAsync(sheet.Id, file, cancellationToken).ConfigureAwait(false);
+            }
         }
 
         return AddProductResult.Success(product.Id);

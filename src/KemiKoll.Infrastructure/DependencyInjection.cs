@@ -10,6 +10,7 @@ using KemiKoll.Infrastructure.SafetyDataSheets;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace KemiKoll.Infrastructure;
 
@@ -19,7 +20,7 @@ namespace KemiKoll.Infrastructure;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the PDF reader, the Excel and PDF writers and the repositories: PostgreSQL when a connection string
+    /// Registers the PDF reader, the Excel and PDF writers, the repositories and the data sheet file store: PostgreSQL when a connection string
     /// is given, otherwise the in-memory versions.
     /// </summary>
     /// <param name="services">The service collection of the application.</param>
@@ -31,6 +32,9 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? connectionString)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        // The clock, unless the application registered its own (the file store records when a file was stored).
+        services.TryAddSingleton(TimeProvider.System);
 
         // Reading PDF files does not depend on the storage choice. No state, so one shared instance.
         services.AddSingleton<IPdfTextReader, PdfPigTextReader>();
@@ -44,6 +48,7 @@ public static class DependencyInjection
             // One shared instance each, so all users see the same data while the app runs.
             services.AddSingleton<IProductRepository, InMemoryProductRepository>();
             services.AddSingleton<ISafetyDataSheetRepository, InMemorySafetyDataSheetRepository>();
+            services.AddSingleton<IDataSheetFileStore, InMemoryDataSheetFileStore>();
             return services;
         }
 
@@ -51,6 +56,7 @@ public static class DependencyInjection
         services.AddDbContextFactory<KemiKollDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IProductRepository, EfProductRepository>();
         services.AddScoped<ISafetyDataSheetRepository, EfSafetyDataSheetRepository>();
+        services.AddScoped<IDataSheetFileStore, EfDataSheetFileStore>();
         return services;
     }
 }

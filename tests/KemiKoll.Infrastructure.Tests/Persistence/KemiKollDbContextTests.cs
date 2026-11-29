@@ -52,12 +52,27 @@ public sealed class KemiKollDbContextTests : IDisposable
     }
 
     [Fact]
+    public void DataSheetFiles_AreMappedWithCascadingOneToOneLinkToDataSheets()
+    {
+        var entity = _context.Model.FindEntityType(typeof(StoredDataSheetFile))!;
+
+        Assert.Equal("safety_data_sheet_files", entity.GetTableName());
+        string[] expected = ["content", "sheet_id", "size_bytes", "stored_at"];
+        Assert.Equal(expected, entity.GetProperties().Select(p => p.GetColumnName()).Order());
+
+        var link = Assert.Single(entity.GetForeignKeys());
+        Assert.True(link.IsUnique);
+        Assert.Equal(DeleteBehavior.Cascade, link.DeleteBehavior);
+    }
+
+    [Fact]
     public void CreateScript_UsesExpectedPostgreSqlTypes()
     {
         var sql = _context.Database.GenerateCreateScript();
 
         Assert.Contains("CREATE TABLE products", sql, StringComparison.Ordinal);
         Assert.Contains("CREATE TABLE safety_data_sheets", sql, StringComparison.Ordinal);
+        Assert.Contains("content bytea NOT NULL", sql, StringComparison.Ordinal);
         Assert.Contains("hazard_statements text[] NOT NULL", sql, StringComparison.Ordinal);
         Assert.Contains("pictograms text[] NOT NULL", sql, StringComparison.Ordinal);
         Assert.Contains("revision_date date NOT NULL", sql, StringComparison.Ordinal);

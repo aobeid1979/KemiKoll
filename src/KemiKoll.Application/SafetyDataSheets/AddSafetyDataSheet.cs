@@ -10,11 +10,13 @@ namespace KemiKoll.Application.SafetyDataSheets;
 /// <param name="RevisionDate">The revision date printed on the data sheet.</param>
 /// <param name="LanguageCode">Two-letter language code, for example "sv".</param>
 /// <param name="FileName">The original PDF file name.</param>
+/// <param name="Pdf">The PDF file itself, stored so it can be opened later; <see langword="null"/> for facts only.</param>
 public sealed record AddSafetyDataSheetCommand(
     Guid ProductId,
     DateOnly RevisionDate,
     string LanguageCode,
-    string FileName);
+    string FileName,
+    byte[]? Pdf = null);
 
 /// <summary>
 /// The outcome of registering a safety data sheet: the new id, or error messages.
@@ -45,12 +47,12 @@ public sealed record AddSafetyDataSheetResult
 /// Use case: register a safety data sheet for an existing product.
 /// </summary>
 /// <remarks>
-/// Only the facts about the data sheet are stored for now. Uploading and storing
-/// the PDF file itself is added together with the AI extraction.
+/// The facts about the data sheet are stored, and the PDF file too when the command includes it.
 /// </remarks>
 /// <param name="products">Used to check that the product exists.</param>
 /// <param name="sheets">Where data sheets are stored.</param>
-public sealed class AddSafetyDataSheet(IProductRepository products, ISafetyDataSheetRepository sheets)
+/// <param name="files">Where the PDF files are stored.</param>
+public sealed class AddSafetyDataSheet(IProductRepository products, ISafetyDataSheetRepository sheets, IDataSheetFileStore files)
 {
     /// <summary>Validates the input, creates the data sheet and saves it.</summary>
     /// <param name="command">The data sheet details.</param>
@@ -78,7 +80,17 @@ public sealed class AddSafetyDataSheet(IProductRepository products, ISafetyDataS
             return AddSafetyDataSheetResult.Failure(UserMessages.From(exception));
         }
 
+        if (command.Pdf is { } pdf && DataSheetFileRules.Check(pdf) is { } fileError)
+        {
+            return AddSafetyDataSheetResult.Failure(fileError);
+        }
+
         await sheets.AddAsync(sheet, cancellationToken).ConfigureAwait(false);
+        if (command.Pdf is { } file)
+        {
+            await files.SaveAsync(sheet.Id, file, cancellationToken).ConfigureAwait(false);
+        }
+
         return AddSafetyDataSheetResult.Success(sheet.Id);
     }
 }
