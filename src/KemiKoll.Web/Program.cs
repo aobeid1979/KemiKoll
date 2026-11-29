@@ -9,6 +9,8 @@ using KemiKoll.Web.Components;
 using KemiKoll.Web.Development;
 using KemiKoll.Web.Exports;
 
+using Microsoft.Net.Http.Headers;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Blazor with interactive server rendering.
@@ -87,6 +89,22 @@ app.MapGet("/products/export.pdf", async (ExportInventory export, [AsParameters]
 {
     var file = await export.ToPdfAsync(query.ToSelection(), query.ToColumns(), cancellationToken);
     return Results.File(file.Content, file.ContentType, file.FileName);
+});
+
+// Open a stored data sheet PDF (the file link on the edit page). "inline" shows it in the browser;
+// the original file name is used when the user saves it.
+app.MapGet("/datasheets/{id:guid}/file", async (Guid id, ManageDataSheets dataSheets, HttpContext http, CancellationToken cancellationToken) =>
+{
+    var file = await dataSheets.GetFileAsync(id, cancellationToken);
+    if (file is null)
+    {
+        return Results.NotFound();
+    }
+
+    var disposition = new ContentDispositionHeaderValue("inline");
+    disposition.SetHttpFileName(file.FileName);
+    http.Response.Headers.ContentDisposition = disposition.ToString();
+    return Results.File(file.Content, "application/pdf");
 });
 
 app.MapRazorComponents<App>()

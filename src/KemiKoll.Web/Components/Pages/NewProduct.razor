@@ -114,8 +114,7 @@
 </form>
 
 @code {
-    // The same limit as the PDF reader; the browser stops sending larger files early.
-    private const long MaxUploadBytes = 20 * 1024 * 1024;
+    // The upload limit (20 MB) is in UploadedPdf; the browser stops sending larger files early.
 
     private readonly ProductFormModel _form = new();
     private IReadOnlyList<string> _errors = [];
@@ -128,6 +127,9 @@
     private bool _isReading;
     private string? _readError;
     private string? _dataSheetFileName;
+
+    // The uploaded PDF itself, stored together with the data sheet when the product is saved.
+    private byte[]? _dataSheetPdf;
     private IReadOnlyList<string> _warnings = [];
     private DateOnly? _revisionDate;
     private string _languageCode = "sv";
@@ -138,18 +140,21 @@
         _readError = null;
         try
         {
-            ReadSafetyDataSheetResult result;
+            // Read once into memory: the same bytes are read for suggestions and stored on save.
+            byte[] pdf;
             try
             {
-                await using var stream = e.File.OpenReadStream(MaxUploadBytes);
-                result = await ReadSafetyDataSheetUseCase.ExecuteAsync(stream);
+                pdf = await UploadedPdf.ReadAsync(e.File);
             }
             catch (IOException)
             {
-                // Thrown by OpenReadStream when the file is larger than MaxUploadBytes.
+                // Thrown when the file is larger than the upload limit.
                 _readError = "The file is larger than 20 MB.";
                 return;
             }
+
+            using var stream = new MemoryStream(pdf, writable: false);
+            var result = await ReadSafetyDataSheetUseCase.ExecuteAsync(stream);
 
             if (result.Extraction is not { } extraction)
             {
@@ -158,6 +163,7 @@
             }
 
             Fill(extraction, e.File.Name);
+            _dataSheetPdf = pdf;
         }
         finally
         {
@@ -184,6 +190,7 @@
     private void RemoveDataSheet()
     {
         _dataSheetFileName = null;
+        _dataSheetPdf = null;
         _revisionDate = null;
         _warnings = [];
     }
@@ -206,7 +213,7 @@
         try
         {
             var dataSheet = _dataSheetFileName is not null && _revisionDate is { } revisionDate
-                ? new NewDataSheet(revisionDate, _languageCode, _dataSheetFileName)
+                ? new NewDataSheet(revisionDate, _languageCode, _dataSheetFileName, _dataSheetPdf)
                 : null;
 
             var command = new AddProductCommand(
