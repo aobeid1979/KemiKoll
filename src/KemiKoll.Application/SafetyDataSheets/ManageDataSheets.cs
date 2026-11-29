@@ -11,7 +11,16 @@ namespace KemiKoll.Application.SafetyDataSheets;
 /// <see langword="true"/> for the newest revision, which decides the product's data sheet status.
 /// Older revisions are kept as history.
 /// </param>
-public sealed record DataSheetDetails(Guid Id, DateOnly RevisionDate, string LanguageCode, string FileName, bool IsLatest);
+/// <param name="HasFile">
+/// <see langword="true"/> when the PDF file is stored and can be opened. Data sheets added
+/// before files were kept have no file.
+/// </param>
+public sealed record DataSheetDetails(Guid Id, DateOnly RevisionDate, string LanguageCode, string FileName, bool IsLatest, bool HasFile = false);
+
+/// <summary>A stored data sheet PDF, ready to send to the browser.</summary>
+/// <param name="FileName">The original file name, for example "aceton.pdf".</param>
+/// <param name="Content">The PDF file.</param>
+public sealed record DataSheetFile(string FileName, byte[] Content);
 
 /// <summary>The corrected values of an existing data sheet.</summary>
 /// <param name="Id">The data sheet id.</param>
@@ -46,11 +55,34 @@ public sealed class ManageDataSheets(ISafetyDataSheetRepository sheets, IDataShe
     public async Task<IReadOnlyList<DataSheetDetails>> ListAsync(Guid productId, CancellationToken cancellationToken = default)
     {
         var productSheets = await sheets.ListForProductAsync(productId, cancellationToken).ConfigureAwait(false);
+        var withFile = await files.WhichHaveFilesAsync(productSheets.Select(sheet => sheet.Id).ToList(), cancellationToken).ConfigureAwait(false);
 
         return productSheets
             .OrderByDescending(sheet => sheet.RevisionDate)
-            .Select((sheet, index) => new DataSheetDetails(sheet.Id, sheet.RevisionDate, sheet.LanguageCode, sheet.FileName, IsLatest: index == 0))
+            .Select((sheet, index) => new DataSheetDetails(
+                sheet.Id,
+                sheet.RevisionDate,
+                sheet.LanguageCode,
+                sheet.FileName,
+                IsLatest: index == 0,
+                HasFile: withFile.Contains(sheet.Id)))
             .ToList();
+    }
+
+    /// <summary>Loads the stored PDF of a data sheet, to open it ("Open PDF").</summary>
+    /// <param name="id">The data sheet id.</param>
+    /// <param name="cancellationToken">Cancels the operation.</param>
+    /// <returns>The file with its original name, or <see langword="null"/> when the data sheet or its file does not exist.</returns>
+    public async Task<DataSheetFile?> GetFileAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var sheet = await sheets.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        if (sheet is null)
+        {
+            return null;
+        }
+
+        var content = await files.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        return content is null ? null : new DataSheetFile(sheet.FileName, content);
     }
 
     /// <summary>Corrects the revision date and language of a data sheet.</summary>
