@@ -13,12 +13,13 @@ public class ExportInventoryTests
 
     private readonly FakeProductRepository _products = new();
     private readonly RecordingWriter _writer = new();
+    private readonly RecordingWriter _pdfWriter = new();
     private readonly ExportInventory _export;
 
     public ExportInventoryTests()
     {
         var time = new FixedTimeProvider(Today);
-        _export = new ExportInventory(new ListProducts(_products, new FakeSafetyDataSheetRepository(), time), _writer, time);
+        _export = new ExportInventory(new ListProducts(_products, new FakeSafetyDataSheetRepository(), time), _writer, _pdfWriter, time);
     }
 
     [Fact]
@@ -82,8 +83,27 @@ public class ExportInventoryTests
         Assert.Equal(InventoryColumns.Default, _writer.Sheet!.ColumnsToWrite);
     }
 
+    [Fact]
+    public async Task ToPdfAsync_UsesThePdfWriterWithTheSameSheet()
+    {
+        _products.Products.Add(ChemicalProduct.Create("Bensin", "Aspen AB", [HazardStatement.Parse("H224")]));
+        _products.Products.Add(ChemicalProduct.Create("Vatten", "Aspen AB", []));
+
+        var file = await _export.ToPdfAsync(
+            new InventorySelection(Filter: ProductFilter.Hazardous),
+            [InventoryColumn.Supplier]);
+
+        Assert.Equal("kemikoll-inventory-2026-11-23.pdf", file.FileName);
+        Assert.Equal(ExportInventory.PdfContentType, file.ContentType);
+        Assert.Null(_writer.Sheet);
+        Assert.Equal("Bensin", Assert.Single(_pdfWriter.Products).Name);
+        Assert.Equal("Hazardous", _pdfWriter.Sheet!.Selection);
+        InventoryColumn[] expected = [InventoryColumn.Product, InventoryColumn.Supplier];
+        Assert.Equal(expected, _pdfWriter.Sheet.ColumnsToWrite);
+    }
+
     // Remembers what it was asked to write and writes a few fixed bytes.
-    private sealed class RecordingWriter : IInventorySpreadsheetWriter
+    private sealed class RecordingWriter : IInventorySpreadsheetWriter, IInventoryPdfWriter
     {
         public static readonly byte[] Bytes = [1, 2, 3];
 

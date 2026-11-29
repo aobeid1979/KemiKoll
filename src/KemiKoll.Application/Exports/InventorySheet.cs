@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using KemiKoll.Application.Products;
 
 namespace KemiKoll.Application.Exports;
@@ -21,4 +23,18 @@ public sealed record InventorySheet(
 {
     /// <summary>The columns to write: <see cref="Columns"/>, or the default columns.</summary>
     public IReadOnlyList<InventoryColumn> ColumnsToWrite => Columns ?? InventoryColumns.Default;
+
+    /// <summary>
+    /// The line under the title, the same in every format:
+    /// "Exported 2026-11-29 · 3 products · Hazardous · Added from 2026-11-01".
+    /// </summary>
+    /// <returns>The line.</returns>
+    public string Subtitle()
+    {
+        var exported = ExportDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var count = Products.Count == 1 ? "1 product" : $"{Products.Count} products";
+        return Selection is null
+            ? $"Exported {exported} · {count}"
+            : $"Exported {exported} · {count} · {Selection}";
+    }
 }
