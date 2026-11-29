@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Open the stored data sheet PDF from the edit page: the file name is a link (📄) that opens the PDF in a new tab (`GET /datasheets/{id}/file`, shown inline, original file name for "Save as"). The PDF uploaded on "Add product" or as a new version is now stored. Data sheets added earlier show "(file not stored)".
 - Data sheet PDF files are stored, so the original can be opened later: `IDataSheetFileStore` (database: table `safety_data_sheet_files`, migration `AddDataSheetFiles`; or in memory), file checks (`DataSheetFileRules`: a PDF, at most 20 MB). Adding a product or a data sheet stores the file when one is given; removing a data sheet or deleting a product removes its file. ([decision 0008](docs/decisions/0008-store-data-sheet-files-in-database.md))
 
 ## [0.5.0] - 2026-11-29
