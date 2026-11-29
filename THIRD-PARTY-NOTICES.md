@@ -4,7 +4,9 @@ KemiKoll includes the following material that was not created by this project.
 
 ## GHS hazard pictograms
 
-- **Files:** `src/KemiKoll.Web/wwwroot/img/ghs/GHS01.svg` – `GHS09.svg`
+- **Files:** `src/KemiKoll.Web/wwwroot/img/ghs/GHS01.svg` – `GHS09.svg`, and PNG copies for the PDF export
+  in `src/KemiKoll.Infrastructure/Exports/Pictograms/GHS01.png` – `GHS09.png`
+  (converted with `rsvg-convert -w 160 -h 160 -b white`)
 - **What:** the nine official hazard pictograms of the UN Globally Harmonized System (GHS),
   as required on labels by the EU CLP Regulation (EC) No 1272/2008, Annex V.
 - **Source:** Wikimedia Commons, [Category: GHS pictograms](https://commons.wikimedia.org/wiki/Category:GHS_pictograms)
