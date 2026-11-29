@@ -35,3 +35,15 @@ See each file page above for its licence terms.
 - **What:** library used to write Excel (.xlsx) files, the inventory export (NuGet package `DocumentFormat.OpenXml`).
 - **Source:** https://github.com/dotnet/Open-XML-SDK
 - **License:** MIT License, © Microsoft Corporation
+
+## PDFsharp and MigraDoc
+
+- **What:** libraries used to write PDF files, the printable inventory export (NuGet package `PDFsharp-MigraDoc`).
+- **Source:** https://github.com/empira/PDFsharp
+- **License:** MIT License, © empira Software GmbH
+
+## Noto Sans (font)
+
+- **What:** the font of the PDF export, built into `KemiKoll.Infrastructure` (`src/KemiKoll.Infrastructure/Exports/Fonts/`). Regular and Bold, version 2.015.
+- **Source:** https://github.com/notofonts/latin-greek-cyrillic (files from the npm package `@expo-google-fonts/noto-sans` 0.4.2)
+- **License:** SIL Open Font License 1.1, © 2022 The Noto Project Authors. The full license text is in `src/KemiKoll.Infrastructure/Exports/Fonts/OFL.txt`.
