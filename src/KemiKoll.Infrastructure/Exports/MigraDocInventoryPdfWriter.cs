@@ -18,7 +18,7 @@ namespace KemiKoll.Infrastructure.Exports;
 /// Chemical inventory (kemikalieförteckning)            (title)
 /// Exported 2026-11-29 · 11 products · Hazardous        (the same line as row 2 in Excel)
 /// ┌ Product ┬ Supplier ┬ … ┐                          (header row, repeated on every page)
-/// │ …       │ …        │ … │
+/// │ …       │ …        │ ◇◇│                          (pictograms as images)
 /// KemiKoll                                  Page 1 of 2 (footer)
 /// </code>
 /// The column widths are shares of the page width, so any set of chosen columns fills the page.
@@ -29,13 +29,16 @@ public sealed class MigraDocInventoryPdfWriter : IInventoryPdfWriter
     private const double PageMarginCm = 1.5;
     private const double TableWidthCm = 29.7 - (2 * PageMarginCm);
 
+    // Pictograms are drawn 0.8 cm wide: big enough to recognise, small enough for four in a row.
+    private const double PictogramSizeCm = 0.8;
+
     // How much of the width each column gets, compared with the others.
     private static double Share(InventoryColumn column) => column switch
     {
         InventoryColumn.Product => 3.2,
         InventoryColumn.Supplier => 2.8,
         InventoryColumn.HazardStatements => 2.4,
-        InventoryColumn.Pictograms => 2.2,
+        InventoryColumn.Pictograms => 2.6, // room for four pictogram images side by side
         InventoryColumn.Hazardous => 1.1,
         InventoryColumn.DataSheet => 1.6,
         _ => 1.4, // the date columns
@@ -119,8 +122,36 @@ public sealed class MigraDocInventoryPdfWriter : IInventoryPdfWriter
             var row = table.AddRow();
             for (var i = 0; i < columns.Count; i++)
             {
-                row.Cells[i].AddParagraph(CellText(product, columns[i]));
+                if (columns[i] == InventoryColumn.Pictograms)
+                {
+                    AddPictograms(row.Cells[i], product.PictogramCodes);
+                }
+                else
+                {
+                    row.Cells[i].AddParagraph(CellText(product, columns[i]));
+                }
             }
+        }
+    }
+
+    // The red diamonds side by side, like on the label; an unknown code is written as text.
+    private static void AddPictograms(Cell cell, IReadOnlyList<string> codes)
+    {
+        var paragraph = cell.AddParagraph();
+        foreach (var code in codes)
+        {
+            if (PictogramImages.ImageName(code) is { } imageName)
+            {
+                var image = paragraph.AddImage(imageName);
+                image.Width = Unit.FromCentimeter(PictogramSizeCm);
+                image.LockAspectRatio = true;
+            }
+            else
+            {
+                paragraph.AddText(code);
+            }
+
+            paragraph.AddText(" ");
         }
     }
 
