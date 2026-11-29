@@ -10,7 +10,9 @@ public class AddProductTests
     private readonly FakeSafetyDataSheetRepository _sheets = new();
     private readonly AddProduct _addProduct;
 
-    public AddProductTests() => _addProduct = new AddProduct(_repository, _sheets, new FixedTimeProvider(new DateOnly(2026, 11, 23)));
+    private readonly FakeDataSheetFileStore _files = new();
+
+    public AddProductTests() => _addProduct = new AddProduct(_repository, _sheets, new FixedTimeProvider(new DateOnly(2026, 11, 23)), _files);
 
     private static AddProductCommand Command(
         string name = "Degreaser X",
@@ -187,5 +189,32 @@ public class AddProductTests
         var saved = Assert.Single(_repository.Products);
         Assert.Equal(expected, saved.AddedAt);
         Assert.Equal(expected, saved.LastChangedAt);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_DataSheetWithPdf_StoresTheFileForTheSheet()
+    {
+        var result = await _addProduct.ExecuteAsync(Command() with
+        {
+            DataSheet = new NewDataSheet(new DateOnly(2025, 1, 1), "sv", "x.pdf", FakeDataSheetFileStore.SamplePdf),
+        });
+
+        Assert.True(result.Succeeded);
+        var sheet = Assert.Single(_sheets.Sheets);
+        Assert.Equal(FakeDataSheetFileStore.SamplePdf, _files.Files[sheet.Id]);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_DataSheetFileNotPdf_SavesNothing()
+    {
+        var result = await _addProduct.ExecuteAsync(Command() with
+        {
+            DataSheet = new NewDataSheet(new DateOnly(2025, 1, 1), "sv", "x.pdf", "not a pdf"u8.ToArray()),
+        });
+
+        Assert.Contains("Data sheet – The data sheet file is not a PDF.", result.Errors);
+        Assert.Empty(_repository.Products);
+        Assert.Empty(_sheets.Sheets);
+        Assert.Empty(_files.Files);
     }
 }

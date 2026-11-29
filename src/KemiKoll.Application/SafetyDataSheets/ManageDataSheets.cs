@@ -36,7 +36,8 @@ public sealed record CorrectDataSheetResult(IReadOnlyList<string> Errors)
 /// so older versions stay as history.
 /// </remarks>
 /// <param name="sheets">Where safety data sheets are stored.</param>
-public sealed class ManageDataSheets(ISafetyDataSheetRepository sheets)
+/// <param name="files">Where their PDF files are stored; a removed data sheet's file is removed too.</param>
+public sealed class ManageDataSheets(ISafetyDataSheetRepository sheets, IDataSheetFileStore files)
 {
     /// <summary>Lists a product's data sheets, newest revision first.</summary>
     /// <param name="productId">The product id.</param>
@@ -79,10 +80,15 @@ public sealed class ManageDataSheets(ISafetyDataSheetRepository sheets)
         return new CorrectDataSheetResult(saved ? [] : ["The data sheet no longer exists."]);
     }
 
-    /// <summary>Removes a data sheet, for example one attached by mistake.</summary>
+    /// <summary>Removes a data sheet and its PDF file, for example one attached by mistake.</summary>
     /// <param name="id">The data sheet id.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <returns><see langword="true"/> if removed; <see langword="false"/> if it did not exist.</returns>
-    public Task<bool> RemoveAsync(Guid id, CancellationToken cancellationToken = default) =>
-        sheets.DeleteAsync(id, cancellationToken);
+    public async Task<bool> RemoveAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        // The file first: it belongs to the data sheet. (The database would delete it with the
+        // data sheet anyway; the in-memory storage would not.)
+        await files.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+        return await sheets.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+    }
 }

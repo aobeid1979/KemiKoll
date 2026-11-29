@@ -14,12 +14,13 @@ public class EditProductTests
 
     private readonly FakeProductRepository _products = new();
     private readonly FakeSafetyDataSheetRepository _sheets = new();
+    private readonly FakeDataSheetFileStore _files = new();
     private readonly EditProduct _editProduct;
     private readonly ChemicalProduct _ethanol;
 
     public EditProductTests()
     {
-        _editProduct = new EditProduct(_products, _sheets, new FixedTimeProvider(Today));
+        _editProduct = new EditProduct(_products, _sheets, new FixedTimeProvider(Today), _files);
 
         // The mistake found in real use: H225 with GHS03 instead of GHS02.
         _ethanol = ChemicalProduct.Create("Ethanol", "Amfo Company", [HazardStatement.Parse("H225")], Added);
@@ -136,5 +137,19 @@ public class EditProductTests
 
         Assert.True(result.Succeeded);
         Assert.Equal(Added, _ethanol.LastChangedAt);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_AlsoRemovesTheDataSheetFiles()
+    {
+        var sheet = SafetyDataSheet.Create(_ethanol.Id, new DateOnly(2025, 8, 7), "en", "ethanol.pdf");
+        _sheets.Sheets.Add(sheet);
+        _files.Files[sheet.Id] = FakeDataSheetFileStore.SamplePdf;
+        var otherFile = Guid.NewGuid();
+        _files.Files[otherFile] = FakeDataSheetFileStore.SamplePdf;
+
+        await _editProduct.DeleteAsync(_ethanol.Id);
+
+        Assert.Equal(otherFile, Assert.Single(_files.Files).Key);
     }
 }
