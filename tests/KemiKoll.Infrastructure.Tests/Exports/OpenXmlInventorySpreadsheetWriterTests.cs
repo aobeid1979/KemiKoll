@@ -13,7 +13,7 @@ public class OpenXmlInventorySpreadsheetWriterTests
 
     private static readonly ProductSummary Bensin = new(
         Guid.NewGuid(), "Aspen 4T Bensin", "Lantmännen Aspen AB", ["H224", "H304"], ["GHS02", "GHS08"],
-        true, DataSheetStatus.UpToDate, new DateOnly(2025, 3, 10), [], []);
+        true, DataSheetStatus.UpToDate, new DateOnly(2025, 3, 10), [], [], new DateOnly(2026, 11, 5), new DateOnly(2026, 11, 20));
 
     private static readonly ProductSummary Oil = new(
         Guid.NewGuid(), "Skärolja", "Ståhl AB", [], [], false, DataSheetStatus.NotRequired, null, [], []);
@@ -93,5 +93,21 @@ public class OpenXmlInventorySpreadsheetWriterTests
         var cells = WriteAndRead(new InventorySheet([Bensin], ExportDate, "Hazardous · Search: aspen"));
 
         Assert.Equal("Exported 2026-11-23 · 1 products · Hazardous · Search: aspen", Text(cells, "A2"));
+    }
+
+    [Fact]
+    public void Write_ChosenColumns_OnlyThoseInFileOrder()
+    {
+        InventoryColumn[] columns = [InventoryColumn.Product, InventoryColumn.Supplier, InventoryColumn.LastEdited];
+        var cells = WriteAndRead(new InventorySheet([Bensin], ExportDate, Columns: columns));
+
+        Assert.Equal("Product", Text(cells, "A4"));
+        Assert.Equal("Supplier", Text(cells, "B4"));
+        Assert.Equal("Last edited", Text(cells, "C4"));
+        Assert.False(cells.ContainsKey("D4"));
+
+        Assert.Equal("Lantmännen Aspen AB", Text(cells, "B5"));
+        var serial = double.Parse(cells["C5"].CellValue!.Text, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(new DateTime(2026, 11, 20), DateTime.FromOADate(serial));
     }
 }

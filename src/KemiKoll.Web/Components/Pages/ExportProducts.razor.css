@@ -61,6 +61,16 @@
     font-size: 0.85rem;
 }
 
+.columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.35rem 1rem;
+}
+
+.column input {
+    margin-right: 0.35rem;
+}
+
 .format {
     display: block;
     margin-bottom: 0.3rem;
