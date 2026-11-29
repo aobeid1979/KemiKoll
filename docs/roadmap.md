@@ -23,28 +23,33 @@ The order puts something visible on screen early, then makes it real step by ste
 - [x] Data sheet status in the list (#15)
 - [x] Official GHS pictogram images (#16)
 
-## ⏭️ v0.4.0 — Database
+## ✅ v0.4.0 — Database
 Data survives a restart. The screens do not change.
 - [x] Local PostgreSQL database for development (Docker)
 - [x] EF Core: database context and table mappings for products and data sheets
 - [x] Database migrations (#20)
 - [x] Use the database instead of in-memory storage
 
-## v0.5.0 — PDF upload and extraction
+## ✅ v0.5.0 — PDF upload, editing and export
 The main feature: upload a safety data sheet, and the product is filled in.
 - [x] Upload a PDF on the "Add product" page
-- [ ] Store the PDF file itself, so it can be opened later
 - [x] Extract text from the PDF (#22)
 - [x] Find H-phrases, pictogram codes, revision date, product name and supplier with fixed rules ([decision 0006](decisions/0006-rule-based-extraction-first.md))
-- [ ] Optional later: AI for the fields the rules cannot find
 - [x] User checks and confirms the result in the existing form
-- [ ] Tests with real, public safety data sheets
+- [x] Suggest and check pictograms from the H-codes ([decision 0007](decisions/0007-pictograms-from-hazard-statements.md))
+- [x] Edit and delete products; correct, replace and remove data sheets (old versions kept as history)
+- [x] Clear message at startup when the database is not usable (#30)
+- [x] Duplicate warning when adding a product (#31)
+- [x] Search and quick filters on the product list (#32, #33)
+- [x] Products remember when they were added and last edited (#36)
+- [x] Export page: filter, date ranges, sorting and columns, with hints and a live count (#35, #37, #38, #41)
+- [x] Export the chemical inventory to Excel and PDF, with pictogram images (#34, #39, #40)
 
-## v0.6.0 — Working with the inventory
-- [x] Edit and delete products
-- [ ] Search and filter the list
-- [ ] Export the chemical inventory to PDF and Excel
-- [ ] Storage location (workplace) per product
+## ⏭️ v0.6.0 — Data sheet files and workplaces
+- [ ] Store the PDF file itself, so it can be opened later
+- [ ] Tests with real, public safety data sheets
+- [ ] Storage location (workplace) per product, also as an export filter and column
+- [ ] Optional later: AI for the fields the rules cannot find
 
 ## v0.7.0 — Companies and accounts
 - [ ] Sign in; one company with several users
