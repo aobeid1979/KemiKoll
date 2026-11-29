@@ -98,4 +98,37 @@ public class ManageDataSheetsTests
 
         Assert.Empty(_files.Files);
     }
+
+    [Fact]
+    public async Task ListAsync_TellsWhichSheetsHaveAFile()
+    {
+        var withFile = AddSheet(new DateOnly(2025, 8, 7));
+        var withoutFile = AddSheet(new DateOnly(2019, 1, 1));
+        _files.Files[withFile.Id] = FakeDataSheetFileStore.SamplePdf;
+
+        var list = await _manage.ListAsync(ProductId);
+
+        Assert.True(list.Single(sheet => sheet.Id == withFile.Id).HasFile);
+        Assert.False(list.Single(sheet => sheet.Id == withoutFile.Id).HasFile);
+    }
+
+    [Fact]
+    public async Task GetFileAsync_ReturnsTheFileWithItsName()
+    {
+        var sheet = AddSheet(new DateOnly(2025, 8, 7));
+        _files.Files[sheet.Id] = FakeDataSheetFileStore.SamplePdf;
+
+        var file = await _manage.GetFileAsync(sheet.Id);
+
+        Assert.Equal(new DataSheetFile("sheet.pdf", FakeDataSheetFileStore.SamplePdf), file);
+    }
+
+    [Fact]
+    public async Task GetFileAsync_NoFileOrNoSheet_ReturnsNull()
+    {
+        var sheet = AddSheet(new DateOnly(2025, 8, 7));
+
+        Assert.Null(await _manage.GetFileAsync(sheet.Id));
+        Assert.Null(await _manage.GetFileAsync(Guid.NewGuid()));
+    }
 }

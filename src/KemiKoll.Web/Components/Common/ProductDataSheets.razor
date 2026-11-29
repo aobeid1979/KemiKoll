@@ -10,7 +10,8 @@
     - list (newest first; the newest decides the product's status, older ones are history),
     - correct the revision date or language of one,
     - remove one added by mistake (with confirmation),
-    - add a newer version from the supplier as a new data sheet.
+    - add a newer version from the supplier as a new data sheet (the PDF is stored with it),
+    - open the stored PDF in a new tab.
     Every action is saved immediately, separately from the product form above.
 *@
 
@@ -64,7 +65,19 @@
                         <tr>
                             <td>@Format(sheet.RevisionDate)</td>
                             <td>@Languages.Name(sheet.LanguageCode)</td>
-                            <td>@sheet.FileName</td>
+                            <td>
+                                @if (sheet.HasFile)
+                                {
+                                    @* Opens the stored PDF in a new browser tab. *@
+                                    <a href="@($"datasheets/{sheet.Id}/file")" target="_blank" rel="noopener" data-enhance-nav="false"
+                                       title="Open the PDF in a new tab">📄 @sheet.FileName</a>
+                                }
+                                else
+                                {
+                                    @sheet.FileName
+                                    <span class="no-file" title="Added before KemiKoll kept the files. Add the PDF again as a new version to keep it.">(file not stored)</span>
+                                }
+                            </td>
                             <td>@VersionLabel(sheet)</td>
                             <td class="actions">
                                 <button type="button" class="link" @onclick="() => StartCorrecting(sheet)" disabled="@_isBusy">Correct</button>
@@ -132,8 +145,7 @@
 </section>
 
 @code {
-    // The same limit as the PDF reader; the browser stops sending larger files early.
-    private const long MaxUploadBytes = 20 * 1024 * 1024;
+    // The upload limit (20 MB) is in UploadedPdf; the browser stops sending larger files early.
 
     /// <summary>The product whose data sheets are shown.</summary>
     [Parameter, EditorRequired]
@@ -162,6 +174,7 @@
     // A new version being added.
     private string? _readError;
     private string? _newFileName;
+    private byte[]? _newPdf;
     private DateOnly? _newDate;
     private string _newLanguage = "sv";
     private IReadOnlyList<string> _newWarnings = [];
@@ -231,18 +244,21 @@
         ClearNewVersion();
         await RunAsync(async () =>
         {
-            ReadSafetyDataSheetResult result;
+            // Read once into memory: the same bytes are read for suggestions and stored on save.
+            byte[] pdf;
             try
             {
-                await using var stream = e.File.OpenReadStream(MaxUploadBytes);
-                result = await ReadSafetyDataSheetUseCase.ExecuteAsync(stream);
+                pdf = await UploadedPdf.ReadAsync(e.File);
             }
             catch (IOException)
             {
-                // Thrown by OpenReadStream when the file is larger than MaxUploadBytes.
+                // Thrown when the file is larger than the upload limit.
                 _readError = "The file is larger than 20 MB.";
                 return;
             }
+
+            using var stream = new MemoryStream(pdf, writable: false);
+            var result = await ReadSafetyDataSheetUseCase.ExecuteAsync(stream);
 
             if (result.Extraction is not { } extraction)
             {
@@ -251,6 +267,7 @@
             }
 
             _newFileName = e.File.Name;
+            _newPdf = pdf;
             _newDate = extraction.RevisionDate;
             _newLanguage = extraction.LanguageCode ?? "sv";
             _newWarnings = extraction.Warnings;
@@ -275,7 +292,7 @@
         await RunAsync(async () =>
         {
             var result = await AddSafetyDataSheetUseCase.ExecuteAsync(
-                new AddSafetyDataSheetCommand(ProductId, revisionDate, _newLanguage, fileName));
+                new AddSafetyDataSheetCommand(ProductId, revisionDate, _newLanguage, fileName, _newPdf));
             _errors = result.Errors;
             if (result.Succeeded)
             {
@@ -301,6 +318,7 @@
     {
         _readError = null;
         _newFileName = null;
+        _newPdf = null;
         _newDate = null;
         _newLanguage = "sv";
         _newWarnings = [];
