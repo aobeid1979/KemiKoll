@@ -97,11 +97,44 @@ namespace KemiKoll.Infrastructure.Persistence.Migrations
                     b.ToTable("safety_data_sheets", (string)null);
                 });
 
+            modelBuilder.Entity("KemiKoll.Infrastructure.Persistence.StoredDataSheetFile", b =>
+                {
+                    b.Property<Guid>("SheetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sheet_id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<int>("SizeBytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<DateTimeOffset>("StoredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stored_at");
+
+                    b.HasKey("SheetId");
+
+                    b.ToTable("safety_data_sheet_files", (string)null);
+                });
+
             modelBuilder.Entity("KemiKoll.Domain.SafetyDataSheets.SafetyDataSheet", b =>
                 {
                     b.HasOne("KemiKoll.Domain.Products.ChemicalProduct", null)
                         .WithMany()
                         .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KemiKoll.Infrastructure.Persistence.StoredDataSheetFile", b =>
+                {
+                    b.HasOne("KemiKoll.Domain.SafetyDataSheets.SafetyDataSheet", null)
+                        .WithOne()
+                        .HasForeignKey("KemiKoll.Infrastructure.Persistence.StoredDataSheetFile", "SheetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
