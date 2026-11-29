@@ -9,4 +9,16 @@ namespace KemiKoll.Application.Exports;
 /// Which filter was used, for example "Needs attention · Search: aspen",
 /// or <see langword="null"/> when every product is included.
 /// </param>
-public sealed record InventorySheet(IReadOnlyList<ProductSummary> Products, DateOnly ExportDate, string? Selection = null);
+/// <param name="Columns">
+/// The columns, in file order (see <see cref="InventoryColumns.Normalize"/>).
+/// <see langword="null"/> means <see cref="InventoryColumns.Default"/>.
+/// </param>
+public sealed record InventorySheet(
+    IReadOnlyList<ProductSummary> Products,
+    DateOnly ExportDate,
+    string? Selection = null,
+    IReadOnlyList<InventoryColumn>? Columns = null)
+{
+    /// <summary>The columns to write: <see cref="Columns"/>, or the default columns.</summary>
+    public IReadOnlyList<InventoryColumn> ColumnsToWrite => Columns ?? InventoryColumns.Default;
+}

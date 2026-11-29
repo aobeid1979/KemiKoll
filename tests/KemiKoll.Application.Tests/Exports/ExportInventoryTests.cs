@@ -65,6 +65,23 @@ public class ExportInventoryTests
         Assert.Null(_writer.Sheet!.Selection);
     }
 
+    [Fact]
+    public async Task ToExcelAsync_Columns_AreNormalizedAndPassedToTheWriter()
+    {
+        await _export.ToExcelAsync(columns: [InventoryColumn.LastEdited, InventoryColumn.Supplier]);
+
+        InventoryColumn[] expected = [InventoryColumn.Product, InventoryColumn.Supplier, InventoryColumn.LastEdited];
+        Assert.Equal(expected, _writer.Sheet!.ColumnsToWrite);
+    }
+
+    [Fact]
+    public async Task ToExcelAsync_NoColumns_UsesDefault()
+    {
+        await _export.ToExcelAsync();
+
+        Assert.Equal(InventoryColumns.Default, _writer.Sheet!.ColumnsToWrite);
+    }
+
     // Remembers what it was asked to write and writes a few fixed bytes.
     private sealed class RecordingWriter : IInventorySpreadsheetWriter
     {
