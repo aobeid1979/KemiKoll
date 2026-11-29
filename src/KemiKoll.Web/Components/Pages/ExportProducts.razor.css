@@ -71,15 +71,6 @@
     margin-right: 0.35rem;
 }
 
-.format {
-    display: block;
-    margin-bottom: 0.3rem;
-}
-
-.format.disabled {
-    color: #999;
-}
-
 .actions {
     display: flex;
     align-items: center;
