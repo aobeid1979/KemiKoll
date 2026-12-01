@@ -80,6 +80,11 @@ h1:focus {
     border-color: #1f4e78;
 }
 
+.product-form .optional {
+    color: #777;
+    font-weight: normal;
+}
+
 .product-form small {
     color: #666;
 }

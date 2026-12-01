@@ -21,6 +21,9 @@ public sealed class ProductFormModel
     /// <summary>The supplier as typed.</summary>
     public string Supplier { get; set; } = string.Empty;
 
+    /// <summary>Where the product is kept, as typed; empty means no location.</summary>
+    public string Location { get; set; } = string.Empty;
+
     /// <summary>The hazard codes as typed, for example "H225, H319".</summary>
     public string HazardCodes { get; set; } = string.Empty;
 

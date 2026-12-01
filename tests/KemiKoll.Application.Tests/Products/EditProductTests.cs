@@ -131,7 +131,7 @@ public class EditProductTests
     public async Task UpdateAsync_NoChange_KeepsLastChangedAt()
     {
         // Make the product equal to the command (GHS02 instead of GHS03), dated when it was added.
-        _ethanol.Update("Ethanol", "Amfo Company", [HazardStatement.Parse("H225")], [Pictogram.Flame], Added);
+        _ethanol.Update("Ethanol", "Amfo Company", null, [HazardStatement.Parse("H225")], [Pictogram.Flame], Added);
 
         var result = await _editProduct.UpdateAsync(Command());
 
@@ -151,5 +151,14 @@ public class EditProductTests
         await _editProduct.DeleteAsync(_ethanol.Id);
 
         Assert.Equal(otherFile, Assert.Single(_files.Files).Key);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Location_IsSavedAndReturnedByGet()
+    {
+        await _editProduct.UpdateAsync(Command() with { Location = "Chemical cabinet 1" });
+
+        var details = await _editProduct.GetAsync(_ethanol.Id);
+        Assert.Equal("Chemical cabinet 1", details!.Location);
     }
 }

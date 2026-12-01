@@ -47,6 +47,11 @@ internal sealed class ChemicalProductConfiguration : IEntityTypeConfiguration<Ch
             .HasMaxLength(ChemicalProduct.MaxTextLength)
             .IsRequired();
 
+        // Optional: NULL when no location is given.
+        builder.Property(product => product.Location)
+            .HasColumnName("location")
+            .HasMaxLength(ChemicalProduct.MaxLocationLength);
+
         // timestamp with time zone; the domain always stores UTC, as Npgsql requires.
         builder.Property(product => product.AddedAt)
             .HasColumnName("added_at");

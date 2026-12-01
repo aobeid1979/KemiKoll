@@ -96,7 +96,10 @@
     @if (_duplicateOfProductId is { } existingId)
     {
         <div class="duplicate" role="alert">
-            <strong>@_form.Name.Trim() from @_form.Supplier.Trim() is already in the inventory.</strong>
+            <strong>
+                @_form.Name.Trim() from @_form.Supplier.Trim()
+                @(string.IsNullOrWhiteSpace(_form.Location) ? "" : $"in {_form.Location.Trim()} ")is already in the inventory.
+            </strong>
             <p>
                 <a href="products/@existingId/edit">Open the existing product</a>
                 (for example to add a newer data sheet), or save this one as a second product.
@@ -222,7 +225,8 @@
                 _form.HazardCodeList(),
                 _form.PictogramCodeList(),
                 dataSheet,
-                allowDuplicate);
+                allowDuplicate,
+                _form.Location);
 
             var result = await AddProductUseCase.ExecuteAsync(command);
 
