@@ -18,6 +18,9 @@ public sealed class ChemicalProduct
     /// <summary>The maximum length of <see cref="Name"/> and <see cref="Supplier"/>.</summary>
     public const int MaxTextLength = 200;
 
+    /// <summary>The maximum length of <see cref="Location"/>.</summary>
+    public const int MaxLocationLength = 100;
+
     // A list (not a set) keeps the order from the safety data sheet;
     // duplicates are prevented in AddHazardStatement.
     // Not readonly: EF Core assigns this field when it loads a product from the database.
@@ -46,6 +49,13 @@ public sealed class ChemicalProduct
 
     /// <summary>The company that supplies the product and issues its safety data sheet.</summary>
     public string Supplier { get; private set; }
+
+    /// <summary>
+    /// Where the product is kept or used, for example "Paint room" or "Chemical cabinet 1",
+    /// or <see langword="null"/> when not given. Free text for now; it can become a
+    /// workplace of the company later (see Companies.Workplace).
+    /// </summary>
+    public string? Location { get; private set; }
 
     /// <summary>When the product was added to the inventory (UTC).</summary>
     public DateTimeOffset AddedAt { get; private set; }
@@ -78,15 +88,18 @@ public sealed class ChemicalProduct
     /// When the product is added. Use cases pass the time from their clock (TimeProvider);
     /// when left out, the current time is used.
     /// </param>
+    /// <param name="location">Optional location. Surrounding spaces are removed; blank means none.</param>
     /// <returns>The new product with a new <see cref="Id"/>.</returns>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> or <paramref name="supplier"/> is empty or longer than <see cref="MaxTextLength"/>.
+    /// <paramref name="name"/> or <paramref name="supplier"/> is empty or longer than <see cref="MaxTextLength"/>,
+    /// or <paramref name="location"/> is longer than <see cref="MaxLocationLength"/>.
     /// </exception>
     public static ChemicalProduct Create(
         string name,
         string supplier,
         IEnumerable<HazardStatement>? hazardStatements = null,
-        DateTimeOffset? addedAt = null)
+        DateTimeOffset? addedAt = null,
+        string? location = null)
     {
         // Version 7 GUIDs are sorted by creation time, which keeps database indexes efficient.
         // Times are stored in UTC; screens convert them to local time.
@@ -94,7 +107,10 @@ public sealed class ChemicalProduct
             Guid.CreateVersion7(),
             ValidateText(name, nameof(name)),
             ValidateText(supplier, nameof(supplier)),
-            (addedAt ?? DateTimeOffset.UtcNow).ToUniversalTime());
+            (addedAt ?? DateTimeOffset.UtcNow).ToUniversalTime())
+        {
+            Location = ValidateLocation(location, nameof(location)),
+        };
 
         foreach (var statement in hazardStatements ?? [])
         {
@@ -125,16 +141,20 @@ public sealed class ChemicalProduct
     /// </remarks>
     /// <param name="name">The new trade name. Surrounding spaces are removed.</param>
     /// <param name="supplier">The new supplier. Surrounding spaces are removed.</param>
+    /// <param name="location">The new location, or <see langword="null"/>/blank for none.</param>
     /// <param name="hazardStatements">The complete new list of hazard statements.</param>
     /// <param name="pictograms">The complete new list of pictograms.</param>
     /// <param name="changedAt">When the change is made, from the use case's clock.</param>
     /// <returns><see langword="true"/> if something changed; <see langword="false"/> if all values were the same.</returns>
-    /// <exception cref="ArgumentException"><paramref name="name"/> or <paramref name="supplier"/> is empty or too long.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> or <paramref name="supplier"/> is empty or too long, or <paramref name="location"/> is too long.
+    /// </exception>
     /// <exception cref="ArgumentNullException">A list is <see langword="null"/> or contains <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A pictogram is not a defined GHS pictogram.</exception>
     public bool Update(
         string name,
         string supplier,
+        string? location,
         IEnumerable<HazardStatement> hazardStatements,
         IEnumerable<Pictogram> pictograms,
         DateTimeOffset changedAt)
@@ -144,6 +164,7 @@ public sealed class ChemicalProduct
 
         var validName = ValidateText(name, nameof(name));
         var validSupplier = ValidateText(supplier, nameof(supplier));
+        var validLocation = ValidateLocation(location, nameof(location));
 
         var newStatements = new List<HazardStatement>();
         foreach (var statement in hazardStatements)
@@ -168,6 +189,7 @@ public sealed class ChemicalProduct
         var changed =
             validName != Name ||
             validSupplier != Supplier ||
+            validLocation != Location ||
             !newStatements.SequenceEqual(_hazardStatements) ||
             !newPictograms.SequenceEqual(_pictograms);
         if (!changed)
@@ -178,6 +200,7 @@ public sealed class ChemicalProduct
         // Everything is valid and different: now change the product.
         Name = validName;
         Supplier = validSupplier;
+        Location = validLocation;
         _hazardStatements = newStatements;
         _pictograms = newPictograms;
         LastChangedAt = changedAt.ToUniversalTime();
@@ -230,6 +253,23 @@ public sealed class ChemicalProduct
     /// <param name="pictogram">The pictogram to remove.</param>
     /// <returns><see langword="true"/> if it was removed; <see langword="false"/> if the product did not have it.</returns>
     public bool RemovePictogram(Pictogram pictogram) => _pictograms.Remove(pictogram);
+
+    // Optional text: blank becomes null, otherwise trimmed and at most MaxLocationLength characters.
+    private static string? ValidateLocation(string? value, string parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var trimmed = value.Trim();
+        if (trimmed.Length > MaxLocationLength)
+        {
+            throw new ArgumentException($"Must be at most {MaxLocationLength} characters.", parameterName);
+        }
+
+        return trimmed;
+    }
 
     private static string ValidateText(string value, string parameterName)
     {

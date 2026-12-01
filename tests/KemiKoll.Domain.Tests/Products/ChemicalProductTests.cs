@@ -228,7 +228,7 @@ public class ChemicalProductTests
         product.AddPictogram(Pictogram.FlameOverCircle);
         var id = product.Id;
 
-        product.Update(" Ethanol absolute ", " New AB ", [H225, H225], [Pictogram.Flame, Pictogram.Flame], Later);
+        product.Update(" Ethanol absolute ", " New AB ", null, [H225, H225], [Pictogram.Flame, Pictogram.Flame], Later);
 
         Assert.Equal(id, product.Id);
         Assert.Equal("Ethanol absolute", product.Name);
@@ -243,7 +243,7 @@ public class ChemicalProductTests
         var product = ChemicalProduct.Create("Solvent", "Supplier", [H225]);
         product.AddPictogram(Pictogram.Flame);
 
-        product.Update("Solvent", "Supplier", [], [], Later);
+        product.Update("Solvent", "Supplier", null, [], [], Later);
 
         Assert.Empty(product.HazardStatements);
         Assert.Empty(product.Pictograms);
@@ -255,7 +255,7 @@ public class ChemicalProductTests
     {
         var product = ChemicalProduct.Create("Ethanol", "Old AB", [H315]);
 
-        Assert.Throws<ArgumentException>(() => product.Update("New name", " ", [H225], [Pictogram.Flame], Later));
+        Assert.Throws<ArgumentException>(() => product.Update("New name", " ", null, [H225], [Pictogram.Flame], Later));
 
         // Validation happens before any change, so the name was not changed either.
         Assert.Equal("Ethanol", product.Name);
@@ -269,7 +269,7 @@ public class ChemicalProductTests
     {
         var product = ChemicalProduct.Create("Ethanol", "Old AB");
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => product.Update("New name", "New AB", [], [(Pictogram)42], Later));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.Update("New name", "New AB", null, [], [(Pictogram)42], Later));
 
         Assert.Equal("Ethanol", product.Name);
     }
@@ -289,7 +289,7 @@ public class ChemicalProductTests
     {
         var product = ChemicalProduct.Create("Solvent", "Supplier", addedAt: Added);
 
-        Assert.True(product.Update("Solvent", "Other AB", [], [], Later));
+        Assert.True(product.Update("Solvent", "Other AB", null, [], [], Later));
 
         Assert.Equal(Added, product.AddedAt);
         Assert.Equal(Later, product.LastChangedAt);
@@ -301,8 +301,54 @@ public class ChemicalProductTests
         var product = ChemicalProduct.Create("Solvent", "Supplier", [H225], Added);
         product.AddPictogram(Pictogram.Flame);
 
-        Assert.False(product.Update(" Solvent ", "Supplier", [H225], [Pictogram.Flame], Later));
+        Assert.False(product.Update(" Solvent ", "Supplier", null, [H225], [Pictogram.Flame], Later));
 
         Assert.Equal(Added, product.LastChangedAt);
+    }
+
+    [Fact]
+    public void Create_Location_IsTrimmed_AndBlankMeansNone()
+    {
+        Assert.Equal("Paint room", ChemicalProduct.Create("Solvent", "Supplier", location: "  Paint room ").Location);
+        Assert.Null(ChemicalProduct.Create("Solvent", "Supplier", location: "   ").Location);
+        Assert.Null(ChemicalProduct.Create("Solvent", "Supplier").Location);
+    }
+
+    [Fact]
+    public void Create_LocationTooLong_Throws()
+    {
+        var tooLong = new string('x', ChemicalProduct.MaxLocationLength + 1);
+
+        var exception = Assert.Throws<ArgumentException>(() => ChemicalProduct.Create("Solvent", "Supplier", location: tooLong));
+        Assert.Equal("location", exception.ParamName);
+    }
+
+    [Fact]
+    public void Update_NewLocation_IsAChange()
+    {
+        var product = ChemicalProduct.Create("Solvent", "Supplier", addedAt: Added, location: "Workshop");
+
+        Assert.True(product.Update("Solvent", "Supplier", " Storage ", [], [], Later));
+
+        Assert.Equal("Storage", product.Location);
+        Assert.Equal(Later, product.LastChangedAt);
+    }
+
+    [Fact]
+    public void Update_SameLocation_IsNoChange()
+    {
+        var product = ChemicalProduct.Create("Solvent", "Supplier", addedAt: Added, location: "Workshop");
+
+        Assert.False(product.Update("Solvent", "Supplier", "Workshop ", [], [], Later));
+    }
+
+    [Fact]
+    public void Update_BlankLocation_RemovesIt()
+    {
+        var product = ChemicalProduct.Create("Solvent", "Supplier", location: "Workshop");
+
+        product.Update("Solvent", "Supplier", " ", [], [], Later);
+
+        Assert.Null(product.Location);
     }
 }
