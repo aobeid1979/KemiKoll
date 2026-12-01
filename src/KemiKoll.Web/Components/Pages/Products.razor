@@ -67,6 +67,7 @@ else
             <tr>
                 <th>Name</th>
                 <th>Supplier</th>
+                <th>Location</th>
                 <th>Hazard statements</th>
                 <th>Pictograms</th>
                 <th>Hazardous</th>
@@ -80,6 +81,7 @@ else
                 <tr @key="product.Id">
                     <td class="name">@product.Name</td>
                     <td>@product.Supplier</td>
+                    <td class="location">@product.Location</td>
                     <td>
                         @foreach (var hazardCode in product.HazardCodes)
                         {

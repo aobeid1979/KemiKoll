@@ -1,7 +1,8 @@
 @using KemiKoll.Domain.Hazards
+@using KemiKoll.Domain.Products
 
 @*
-    The product fields (name, supplier, hazard statements, pictograms) and the live CLP
+    The product fields (name, supplier, location, hazard statements, pictograms) and the live CLP
     pictogram check. Used by the "Add product" and "Edit product" pages, so both behave
     the same. The page owns the Model and reads it when saving.
 *@
@@ -14,6 +15,13 @@
 <div class="field">
     <label for="supplier">Supplier</label>
     <input id="supplier" @bind="Model.Supplier" placeholder="e.g. Exempel Kemi AB" autocomplete="off" />
+</div>
+
+<div class="field">
+    <label for="location">Location <span class="optional">(optional)</span></label>
+    <input id="location" @bind="Model.Location" placeholder="e.g. Paint room, Chemical cabinet 1" autocomplete="off"
+           maxlength="@ChemicalProduct.MaxLocationLength" />
+    <small>Where the product is kept or used. A product kept in two places can be added once per location.</small>
 </div>
 
 <div class="field">

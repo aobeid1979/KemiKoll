@@ -109,6 +109,7 @@ else
         {
             Name = product.Name,
             Supplier = product.Supplier,
+            Location = product.Location ?? string.Empty,
             HazardCodes = string.Join(", ", product.HazardCodes),
         };
         _form.SetPictograms(product.PictogramCodes);
@@ -129,7 +130,8 @@ else
                 _form.Name,
                 _form.Supplier,
                 _form.HazardCodeList(),
-                _form.PictogramCodeList()));
+                _form.PictogramCodeList(),
+                _form.Location));
 
             if (result.Succeeded)
             {
