@@ -19,13 +19,15 @@ namespace KemiKoll.Application.Products;
 /// <param name="AllowDuplicate">
 /// <see langword="true"/> when the user has seen the duplicate warning and wants to add the product anyway.
 /// </param>
+/// <param name="Location">Where the product is kept, for example "Paint room"; <see langword="null"/>/blank for none.</param>
 public sealed record AddProductCommand(
     string Name,
     string Supplier,
     IReadOnlyList<string> HazardCodes,
     IReadOnlyList<string> PictogramCodes,
     NewDataSheet? DataSheet = null,
-    bool AllowDuplicate = false);
+    bool AllowDuplicate = false,
+    string? Location = null);
 
 /// <summary>
 /// A safety data sheet to register together with a new product.
@@ -59,7 +61,7 @@ public sealed record AddProductResult
     public IReadOnlyList<string> Errors { get; }
 
     /// <summary>
-    /// The id of a product with the same name and supplier that is already in the inventory,
+    /// The id of a product with the same name, supplier and location that is already in the inventory,
     /// or <see langword="null"/>. When set, nothing was saved; the user can open that product
     /// or add the new one anyway with <see cref="AddProductCommand.AllowDuplicate"/>.
     /// </summary>
@@ -112,7 +114,7 @@ public sealed class AddProduct(
         ChemicalProduct? product = null;
         try
         {
-            product = ChemicalProduct.Create(command.Name, command.Supplier, hazardStatements, timeProvider.GetUtcNow());
+            product = ChemicalProduct.Create(command.Name, command.Supplier, hazardStatements, timeProvider.GetUtcNow(), command.Location);
         }
         catch (ArgumentException exception)
         {
@@ -161,7 +163,9 @@ public sealed class AddProduct(
         return AddProductResult.Success(product.Id);
     }
 
-    // Same name and supplier, ignoring upper/lower case. The domain has already trimmed both.
+    // Same name, supplier and location, ignoring upper/lower case. The domain has already trimmed them.
+    // The same product at another location is not a duplicate: with one location per product,
+    // a product kept in two places is registered twice.
     // A small workshop has tens or hundreds of products, so loading the list is cheap.
     private async Task<Guid?> FindDuplicateAsync(ChemicalProduct product, CancellationToken cancellationToken)
     {
@@ -169,7 +173,8 @@ public sealed class AddProduct(
         return existing
             .FirstOrDefault(p =>
                 string.Equals(p.Name, product.Name, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(p.Supplier, product.Supplier, StringComparison.OrdinalIgnoreCase))
+                string.Equals(p.Supplier, product.Supplier, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(p.Location, product.Location, StringComparison.OrdinalIgnoreCase))
             ?.Id;
     }
 

@@ -217,4 +217,41 @@ public class AddProductTests
         Assert.Empty(_sheets.Sheets);
         Assert.Empty(_files.Files);
     }
+
+    [Fact]
+    public async Task ExecuteAsync_Location_IsSaved()
+    {
+        await _addProduct.ExecuteAsync(Command() with { Location = " Paint room " });
+
+        Assert.Equal("Paint room", Assert.Single(_repository.Products).Location);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SameProductOtherLocation_IsNotDuplicate()
+    {
+        await _addProduct.ExecuteAsync(Command() with { Location = "Workshop" });
+
+        var second = await _addProduct.ExecuteAsync(Command() with { Location = "Storage" });
+
+        Assert.True(second.Succeeded);
+        Assert.Equal(2, _repository.Products.Count);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SameProductSameLocation_IsDuplicate()
+    {
+        await _addProduct.ExecuteAsync(Command() with { Location = "Workshop" });
+
+        var second = await _addProduct.ExecuteAsync(Command() with { Location = "workshop " });
+
+        Assert.True(second.IsDuplicate);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_LocationTooLong_ReturnsReadableError()
+    {
+        var result = await _addProduct.ExecuteAsync(Command() with { Location = new string('x', 101) });
+
+        Assert.Contains("Location: Must be at most 100 characters.", result.Errors);
+    }
 }

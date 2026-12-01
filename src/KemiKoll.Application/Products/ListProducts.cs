@@ -41,6 +41,7 @@ public enum DataSheetStatus
 /// <param name="UnexpectedPictogramCodes">Pictograms the product has but none of its hazard statements require.</param>
 /// <param name="AddedOn">The local date the product was added.</param>
 /// <param name="LastChangedOn">The local date the product details were last changed.</param>
+/// <param name="Location">Where the product is kept, or <see langword="null"/>.</param>
 public sealed record ProductSummary(
     Guid Id,
     string Name,
@@ -53,7 +54,8 @@ public sealed record ProductSummary(
     IReadOnlyList<string> MissingPictogramCodes,
     IReadOnlyList<string> UnexpectedPictogramCodes,
     DateOnly AddedOn = default,
-    DateOnly LastChangedOn = default);
+    DateOnly LastChangedOn = default,
+    string? Location = null);
 
 /// <summary>
 /// Use case: list all chemical products in the inventory, with the state of their data sheets.
@@ -103,7 +105,8 @@ public sealed class ListProducts(
                     pictogramRequirement.MissingFrom(product.Pictograms).Select(p => p.ToCode()).ToList(),
                     pictogramRequirement.UnexpectedIn(product.Pictograms).Select(p => p.ToCode()).ToList(),
                     LocalDate(product.AddedAt),
-                    LocalDate(product.LastChangedAt));
+                    LocalDate(product.LastChangedAt),
+                    product.Location);
             })
             .ToList();
     }

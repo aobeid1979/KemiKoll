@@ -13,6 +13,7 @@ namespace KemiKoll.Application.Products;
 /// <param name="PictogramCodes">GHS pictogram codes, for example "GHS02".</param>
 /// <param name="AddedAt">When the product was added (UTC).</param>
 /// <param name="LastChangedAt">When the product details were last changed (UTC).</param>
+/// <param name="Location">Where the product is kept, or <see langword="null"/>.</param>
 public sealed record ProductDetails(
     Guid Id,
     string Name,
@@ -20,7 +21,8 @@ public sealed record ProductDetails(
     IReadOnlyList<string> HazardCodes,
     IReadOnlyList<string> PictogramCodes,
     DateTimeOffset AddedAt,
-    DateTimeOffset LastChangedAt);
+    DateTimeOffset LastChangedAt,
+    string? Location = null);
 
 /// <summary>
 /// The new details of an existing product, as entered by the user.
@@ -30,12 +32,14 @@ public sealed record ProductDetails(
 /// <param name="Supplier">The supplier.</param>
 /// <param name="HazardCodes">Hazard statement codes, for example "H225".</param>
 /// <param name="PictogramCodes">GHS pictogram codes, for example "GHS02".</param>
+/// <param name="Location">Where the product is kept; <see langword="null"/>/blank removes the location.</param>
 public sealed record UpdateProductCommand(
     Guid Id,
     string Name,
     string Supplier,
     IReadOnlyList<string> HazardCodes,
-    IReadOnlyList<string> PictogramCodes);
+    IReadOnlyList<string> PictogramCodes,
+    string? Location = null);
 
 /// <summary>The outcome of an update: saved, not found, or error messages the user can fix.</summary>
 public sealed record UpdateProductResult
@@ -92,7 +96,8 @@ public sealed class EditProduct(
                 product.HazardStatements.Select(statement => statement.Code).ToList(),
                 product.Pictograms.Select(pictogram => pictogram.ToCode()).ToList(),
                 product.AddedAt,
-                product.LastChangedAt);
+                product.LastChangedAt,
+                product.Location);
     }
 
     /// <summary>Validates the new details and saves them. Nothing changes if any value is invalid.</summary>
@@ -120,7 +125,7 @@ public sealed class EditProduct(
         bool changed;
         try
         {
-            changed = product.Update(command.Name, command.Supplier, hazardStatements, pictograms, timeProvider.GetUtcNow());
+            changed = product.Update(command.Name, command.Supplier, command.Location, hazardStatements, pictograms, timeProvider.GetUtcNow());
         }
         catch (ArgumentException exception)
         {

@@ -160,7 +160,7 @@ public class ListProductsTests
         // 23:30 UTC on 22 Nov is 00:30 on 23 Nov in Swedish winter time (UTC+1).
         var addedAt = new DateTimeOffset(2026, 11, 22, 23, 30, 0, TimeSpan.Zero);
         var product = ChemicalProduct.Create("Acetone", "Supplier", addedAt: addedAt);
-        product.Update("Acetone", "Other AB", [], [], addedAt.AddDays(2));
+        product.Update("Acetone", "Other AB", null, [], [], addedAt.AddDays(2));
         _products.Products.Add(product);
         var list = new ListProducts(_products, _sheets, new SwedishWinterTime());
 
@@ -174,5 +174,13 @@ public class ListProductsTests
     {
         public override TimeZoneInfo LocalTimeZone { get; } =
             TimeZoneInfo.CreateCustomTimeZone("UTC+1", TimeSpan.FromHours(1), "UTC+1", "UTC+1");
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_IncludesLocation()
+    {
+        _products.Products.Add(ChemicalProduct.Create("Acetone", "Supplier", location: "Storage"));
+
+        Assert.Equal("Storage", Assert.Single(await _listProducts.ExecuteAsync()).Location);
     }
 }
