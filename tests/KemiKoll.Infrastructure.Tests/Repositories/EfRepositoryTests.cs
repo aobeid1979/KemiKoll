@@ -32,7 +32,8 @@ public sealed class EfRepositoryTests(PostgreSqlFixture database) : IAsyncLifeti
             "Brake cleaner",
             "Verkstadsprodukter AB",
             [HazardStatement.Parse("H225"), HazardStatement.Parse("H360Fd"), HazardStatement.Parse("EUH066")],
-            Added);
+            Added,
+            "Paint room");
         product.AddPictogram(Pictogram.Flame);
         product.AddPictogram(Pictogram.HealthHazard);
 
@@ -47,6 +48,7 @@ public sealed class EfRepositoryTests(PostgreSqlFixture database) : IAsyncLifeti
         Assert.True(loaded.IsHazardous);
         Assert.Equal(Added, loaded.AddedAt);
         Assert.Equal(Added, loaded.LastChangedAt);
+        Assert.Equal("Paint room", loaded.Location);
     }
 
     [Fact]
@@ -55,6 +57,8 @@ public sealed class EfRepositoryTests(PostgreSqlFixture database) : IAsyncLifeti
         await _products.AddAsync(ChemicalProduct.Create("Hand cleaner", "Exempel Kemi AB"));
 
         var loaded = Assert.Single(await _products.ListAsync());
+
+        Assert.Null(loaded.Location);
 
         Assert.Empty(loaded.HazardStatements);
         Assert.Empty(loaded.Pictograms);
@@ -124,7 +128,7 @@ public sealed class EfRepositoryTests(PostgreSqlFixture database) : IAsyncLifeti
 
         // Edit the way the app does: load, change, save.
         var loaded = (await _products.GetAsync(product.Id))!;
-        loaded.Update("Ethanol absolute", "Reagent Chemical Services", [HazardStatement.Parse("H225"), HazardStatement.Parse("H319")], [Pictogram.Flame, Pictogram.ExclamationMark], Changed);
+        loaded.Update("Ethanol absolute", "Reagent Chemical Services", null, [HazardStatement.Parse("H225"), HazardStatement.Parse("H319")], [Pictogram.Flame, Pictogram.ExclamationMark], Changed);
         var saved = await _products.UpdateAsync(loaded);
 
         var reloaded = (await _products.GetAsync(product.Id))!;
@@ -144,7 +148,7 @@ public sealed class EfRepositoryTests(PostgreSqlFixture database) : IAsyncLifeti
         await _products.AddAsync(product);
         await _products.DeleteAsync(product.Id);
 
-        product.Update("Acetone 2", "Exempel Kemi AB", [], [], Changed);
+        product.Update("Acetone 2", "Exempel Kemi AB", null, [], [], Changed);
         var saved = await _products.UpdateAsync(product);
 
         Assert.False(saved);
