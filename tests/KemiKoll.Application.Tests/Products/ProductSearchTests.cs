@@ -9,7 +9,7 @@ public class ProductSearchTests
             hazardCodes.Length > 0 ? DataSheetStatus.Missing : DataSheetStatus.NotRequired, null, [], []);
 
     private static readonly ProductSummary Bensin = Product("Aspen 4T Bensin", "Lantmännen Aspen AB", "H224", "H304");
-    private static readonly ProductSummary Degreaser = Product("Avfettning Plus", "Kemetyl AB", "H315");
+    private static readonly ProductSummary Degreaser = Product("Avfettning Plus", "Kemetyl AB", "H315") with { Location = "Paint room" };
     private static readonly ProductSummary Oil = Product("Skärolja", "Ståhl AB");
     private static readonly IReadOnlyList<ProductSummary> All = [Bensin, Degreaser, Oil];
 
@@ -31,6 +31,12 @@ public class ProductSearchTests
 
     [Fact]
     public void Filter_Supplier() => AssertFinds("kemetyl", Degreaser);
+
+    [Fact]
+    public void Filter_Location() => AssertFinds("PAINT", Degreaser);
+
+    [Fact]
+    public void Filter_NoLocation_DoesNotMatchLocationWords() => AssertFinds("cabinet");
 
     [Fact]
     public void Filter_HazardCode() => AssertFinds("h315", Degreaser);
