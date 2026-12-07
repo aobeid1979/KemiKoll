@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using KemiKoll.Application.Products
 @* Full name: inside this page "EditProduct" would mean the page itself, not the use case. *@
+@inject ListLocations ListLocationsUseCase
 @inject KemiKoll.Application.Products.EditProduct EditProductUseCase
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
@@ -35,7 +36,7 @@ else
     </p>
 
     <form class="product-form" @onsubmit="SaveAsync">
-        <ProductFormFields Model="_form" />
+        <ProductFormFields Model="_form" Locations="_locations" />
 
         @if (_errors.Count > 0)
         {
@@ -93,8 +94,13 @@ else
     private bool _isBusy;
     private bool _confirmDelete;
 
+    // Locations already used, suggested under the Location field.
+    private IReadOnlyList<string> _locations = [];
+
     protected override async Task OnInitializedAsync()
     {
+        _locations = await ListLocationsUseCase.ExecuteAsync();
+
         var product = await EditProductUseCase.GetAsync(Id);
         if (product is null)
         {
