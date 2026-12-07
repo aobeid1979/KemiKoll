@@ -19,8 +19,16 @@
 
 <div class="field">
     <label for="location">Location <span class="optional">(optional)</span></label>
+    @* "list" links the field to the locations already used: the browser suggests them while typing,
+       and the user can still type a new one. *@
     <input id="location" @bind="Model.Location" placeholder="e.g. Paint room, Chemical cabinet 1" autocomplete="off"
-           maxlength="@ChemicalProduct.MaxLocationLength" />
+           maxlength="@ChemicalProduct.MaxLocationLength" list="known-locations" />
+    <datalist id="known-locations">
+        @foreach (var location in Locations)
+        {
+            <option value="@location"></option>
+        }
+    </datalist>
     <small>Where the product is kept or used. A product kept in two places can be added once per location.</small>
 </div>
 
@@ -86,6 +94,10 @@
     /// <summary>The form values; owned by the page.</summary>
     [Parameter, EditorRequired]
     public ProductFormModel Model { get; set; } = default!;
+
+    /// <summary>Locations already used in the inventory, suggested under the Location field.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Locations { get; set; } = [];
 
     private void TogglePictogram(Pictogram pictogram, bool isChecked)
     {

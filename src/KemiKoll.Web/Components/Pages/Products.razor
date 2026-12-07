@@ -48,7 +48,7 @@ else
 
     <div class="search">
         <label for="product-search" class="visually-hidden">Search products</label>
-        <input id="product-search" type="search" placeholder="Search name, supplier or code, e.g. aspen H225"
+        <input id="product-search" type="search" placeholder="Search name, supplier, location or code, e.g. aspen H225"
                @bind="_searchText" @bind:event="oninput" />
         @if (VisibleProducts.Count != _products.Count)
         {
