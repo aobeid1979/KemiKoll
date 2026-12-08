@@ -1,4 +1,4 @@
-# Contributing to KemiKoll
+# Contributing to SDBkoll
 
 These rules keep the history clean and make it possible to return to any step.
 
@@ -58,9 +58,9 @@ Examples: `feat: add PDF upload`, `test: cover hazard statement parsing`.
 - **Validation lives in the Domain and the use cases**, never only in a page.
 - **New behaviour comes with tests.**
 - **Database changes come with a migration.** If you change an entity or a mapping in
-  `Infrastructure/Persistence`, run `dotnet ef migrations add <Name> --project src/KemiKoll.Infrastructure --output-dir Persistence/Migrations`
+  `Infrastructure/Persistence`, run `dotnet ef migrations add <Name> --project src/SDBkoll.Infrastructure --output-dir Persistence/Migrations`
   and commit the generated files. Never edit a migration that is already merged; add a new one.
-- Run `dotnet format KemiKoll.slnx` if CI reports a formatting error.
+- Run `dotnet format SDBkoll.slnx` if CI reports a formatting error.
 
 ## Recording decisions
 
@@ -78,5 +78,5 @@ git checkout main        # back to the latest version
 
 ## License of contributions
 
-KemiKoll is licensed under the GNU AGPL v3. By contributing, you agree that your
+SDBkoll is licensed under the GNU AGPL v3. By contributing, you agree that your
 contribution is licensed under the same license.

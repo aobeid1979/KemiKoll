@@ -1,4 +1,4 @@
-# Continuous Integration for KemiKoll.
+# Continuous Integration for SDBkoll.
 # Runs on every pull request to main and on every push to main.
 # A pull request should only be merged when all steps are green.
 name: CI
@@ -33,24 +33,24 @@ jobs:
           global-json-file: global.json
 
       - name: Restore NuGet packages
-        run: dotnet restore KemiKoll.slnx
+        run: dotnet restore SDBkoll.slnx
 
       # Fails if any file does not follow .editorconfig.
-      # Fix locally with: dotnet format KemiKoll.slnx
+      # Fix locally with: dotnet format SDBkoll.slnx
       - name: Check formatting
-        run: dotnet format KemiKoll.slnx --verify-no-changes --no-restore
+        run: dotnet format SDBkoll.slnx --verify-no-changes --no-restore
 
       - name: Build
-        run: dotnet build KemiKoll.slnx --configuration Release --no-restore
+        run: dotnet build SDBkoll.slnx --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test KemiKoll.slnx --configuration Release --no-build --verbosity normal
+        run: dotnet test SDBkoll.slnx --configuration Release --no-build --verbosity normal
 
       # Installs the tools listed in .config/dotnet-tools.json (dotnet-ef).
       - name: Restore .NET tools
         run: dotnet tool restore
 
       # Fails if the EF Core model was changed without adding a migration.
-      # Fix locally with: dotnet ef migrations add <Name> --project src/KemiKoll.Infrastructure --output-dir Persistence/Migrations
+      # Fix locally with: dotnet ef migrations add <Name> --project src/SDBkoll.Infrastructure --output-dir Persistence/Migrations
       - name: Check that migrations match the model
-        run: dotnet ef migrations has-pending-model-changes --project src/KemiKoll.Infrastructure --configuration Release --no-build
+        run: dotnet ef migrations has-pending-model-changes --project src/SDBkoll.Infrastructure --configuration Release --no-build

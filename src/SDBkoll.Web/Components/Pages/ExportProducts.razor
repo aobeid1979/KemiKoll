@@ -1,0 +1,228 @@
+@page "/products/export"
+@rendermode InteractiveServer
+@using SDBkoll.Application.Exports
+@using SDBkoll.Application.Products
+@using SDBkoll.Web.Exports
+@inject ListProducts ListProducts
+
+@*
+    The export page: choose which products go into the file and in which order, like the
+    options when exporting a bank statement. Interactive, so it can help while you choose:
+    - under each date range it shows the dates your products really have;
+    - it counts the products that will be exported, and warns (with "Clear dates") when none match,
+      instead of letting you download an empty file.
+    The download buttons are links to /products/export.xlsx and /products/export.pdf with every
+    option in the address (see ExportLinks). Opened from the product list with its search and
+    quick filter already filled in (?q=…&filter=…).
+*@
+
+<PageTitle>Export – SDBkoll</PageTitle>
+
+<h1>Export inventory</h1>
+<p class="intro">Choose what goes into the file. Empty fields mean "no limit".</p>
+
+@if (_products is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+<div class="export-form">
+    <fieldset>
+        <legend>Products</legend>
+        <div class="field">
+            <label for="filter">Show</label>
+            <select id="filter" @bind="_filter">
+                <option value="@ProductFilter.All">All products</option>
+                <option value="@ProductFilter.NeedsAttention">Needs attention (data sheet missing or due for review)</option>
+                <option value="@ProductFilter.Hazardous">Hazardous</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="q">Search</label>
+            <input id="q" type="search" @bind="_searchText" @bind:event="oninput" placeholder="Name, supplier, location or code, e.g. aspen H225" />
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Dates</legend>
+
+        <div class="range">
+            <span class="range-label">Data sheet revision</span>
+            <label>From <input type="date" @bind="_revisionFrom" /></label>
+            <label>To <input type="date" @bind="_revisionTo" /></label>
+        </div>
+        <p class="hint">
+            @SpanHint(_spans.Revision, "Your data sheets are dated", "No product has a data sheet yet.")
+            A revision range leaves out products without a data sheet.
+        </p>
+
+        <div class="range">
+            <span class="range-label">Added</span>
+            <label>From <input type="date" @bind="_addedFrom" /></label>
+            <label>To <input type="date" @bind="_addedTo" /></label>
+        </div>
+        <p class="hint">@SpanHint(_spans.Added, "Your products were added", "There are no products yet.")</p>
+
+        <div class="range">
+            <span class="range-label">Last edited</span>
+            <label>From <input type="date" @bind="_changedFrom" /></label>
+            <label>To <input type="date" @bind="_changedTo" /></label>
+        </div>
+        <p class="hint">@SpanHint(_spans.Changed, "Your products were last edited", "There are no products yet.")</p>
+
+        <p class="hint note">
+            Products added before SDBkoll recorded these dates got the day the database was updated as
+            both "added" and "last edited".
+        </p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Order</legend>
+        <div class="field">
+            <label for="sort">Sort by</label>
+            <select id="sort" @bind="_sort">
+                <option value="@InventorySort.Name">Product name (A–Z)</option>
+                <option value="@InventorySort.Supplier">Supplier (A–Z)</option>
+                <option value="@InventorySort.RevisionDate">Revision date (oldest first)</option>
+                <option value="@InventorySort.LastChanged">Last edited (newest first)</option>
+            </select>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Columns</legend>
+        <div class="columns">
+            @foreach (var column in InventoryColumns.All)
+            {
+                <label class="column">
+                    @if (column == InventoryColumn.Product)
+                    {
+                        @* The product name is always in the file. *@
+                        <input type="checkbox" checked disabled />
+                    }
+                    else
+                    {
+                        <input type="checkbox" checked="@_columns.Contains(column)" @onchange="e => ToggleColumn(column, e)" />
+                    }
+                    @InventoryColumns.Header(column)
+                </label>
+            }
+        </div>
+    </fieldset>
+
+    @* The result before downloading, so an empty file never comes as a surprise. *@
+    @if (Selection.HasReversedRange)
+    {
+        <div class="result warning" role="alert">
+            A date range has <strong>From</strong> after <strong>To</strong>, so no product can match.
+            <button type="button" class="link" @onclick="ClearDates">Clear dates</button>
+        </div>
+    }
+    else if (MatchCount == 0)
+    {
+        <div class="result warning" role="alert">
+            <strong>No products match these choices</strong>, so the file would be empty.
+            Check the dates against the hints above, or
+            <button type="button" class="link" @onclick="ClearDates">clear the dates</button>.
+        </div>
+    }
+    else
+    {
+        <p class="result ok">
+            <strong>@MatchCount of @_products.Count</strong> @(_products.Count == 1 ? "product" : "products") will be exported.
+        </p>
+    }
+
+    <div class="actions">
+        @if (MatchCount > 0)
+        {
+            @* Download links: "download" and data-enhance-nav="false" keep Blazor from treating them as pages. *@
+            <a class="button" href="@ExportLinks.Excel(Selection, _columns)" download data-enhance-nav="false">Download Excel</a>
+            <a class="button" href="@ExportLinks.Pdf(Selection, _columns)" download data-enhance-nav="false">Download PDF</a>
+        }
+        else
+        {
+            <button type="button" class="button" disabled>Download Excel</button>
+            <button type="button" class="button" disabled>Download PDF</button>
+        }
+        <a href="products">Back to the product list</a>
+    </div>
+</div>
+}
+
+@code {
+    /// <summary>Search text from the product list (?q=).</summary>
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? Q { get; set; }
+
+    /// <summary>Quick filter from the product list (?filter=).</summary>
+    [SupplyParameterFromQuery(Name = "filter")]
+    public string? FilterText { get; set; }
+
+    private IReadOnlyList<ProductSummary>? _products;
+    private InventoryDateSpans _spans = new(null, null, null);
+
+    // The user's choices.
+    private string _searchText = string.Empty;
+    private ProductFilter _filter = ProductFilter.All;
+    private DateOnly? _revisionFrom;
+    private DateOnly? _revisionTo;
+    private DateOnly? _addedFrom;
+    private DateOnly? _addedTo;
+    private DateOnly? _changedFrom;
+    private DateOnly? _changedTo;
+    private InventorySort _sort = InventorySort.Name;
+    private readonly HashSet<InventoryColumn> _columns = [.. InventoryColumns.Default];
+
+    private InventorySelection Selection => new(
+        _searchText, _filter, _revisionFrom, _revisionTo, _addedFrom, _addedTo, _changedFrom, _changedTo, _sort);
+
+    // The same rule as the export itself (InventorySelection.Apply), so the count is exactly the file's rows.
+    private int MatchCount => _products is null ? 0 : Selection.Apply(_products).Count;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _searchText = Q ?? string.Empty;
+        _filter = Enum.TryParse<ProductFilter>(FilterText, out var filter) ? filter : ProductFilter.All;
+
+        _products = await ListProducts.ExecuteAsync();
+        _spans = InventoryDateSpans.From(_products);
+    }
+
+    private void ToggleColumn(InventoryColumn column, ChangeEventArgs e)
+    {
+        if (e.Value is true)
+        {
+            _columns.Add(column);
+        }
+        else
+        {
+            _columns.Remove(column);
+        }
+    }
+
+    private void ClearDates()
+    {
+        var cleared = Selection.WithoutDates();
+        _revisionFrom = cleared.RevisionFrom;
+        _revisionTo = cleared.RevisionTo;
+        _addedFrom = cleared.AddedFrom;
+        _addedTo = cleared.AddedTo;
+        _changedFrom = cleared.ChangedFrom;
+        _changedTo = cleared.ChangedTo;
+    }
+
+    // "Your products were added 2026-11-23 – 2026-11-29." or the text for no data.
+    private static string SpanHint(DateSpan? span, string prefix, string whenEmpty)
+    {
+        if (span is null)
+        {
+            return whenEmpty;
+        }
+
+        var first = span.First.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var last = span.Last.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        return first == last ? $"{prefix} {first}." : $"{prefix} {first} – {last}.";
+    }
+}

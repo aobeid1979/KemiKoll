@@ -1,4 +1,4 @@
-# KemiKoll — files Git must never track.
+# SDBkoll — files Git must never track.
 # Base generated with `dotnet new gitignore`; project-specific rules are at the bottom.
 
 ## Ignore Visual Studio temporary files, build results, and
@@ -484,7 +484,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# ---- KemiKoll specific ----
+# ---- SDBkoll specific ----
 
 # Local configuration and secrets (API keys, connection strings) — never commit
 appsettings.*.local.json

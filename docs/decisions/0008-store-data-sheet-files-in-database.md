@@ -5,7 +5,7 @@
 
 ## Context
 
-Until now KemiKoll read an uploaded safety data sheet, kept the facts (revision date,
+Until now SDBkoll read an uploaded safety data sheet, kept the facts (revision date,
 language, file name) and threw the file away. A workshop must be able to show the
 actual data sheet, for example to an employee or at an inspection, so the original
 PDF has to be kept and opened later.
@@ -37,7 +37,7 @@ without touching the use cases or screens.
 
 - The database grows with the files: 200 data sheets × 1 MB ≈ 200 MB, which PostgreSQL
   handles without problems.
-- If KemiKoll later serves many companies with many large files, cloud storage
+- If SDBkoll later serves many companies with many large files, cloud storage
   (for example Azure Blob Storage) can implement the same `IDataSheetFileStore`, with a
   migration that moves the existing files.
 - Data sheets added before this change have no file. They keep working, just without

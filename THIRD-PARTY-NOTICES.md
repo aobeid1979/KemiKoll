@@ -1,11 +1,11 @@
 # Third-party notices
 
-KemiKoll includes the following material that was not created by this project.
+SDBkoll includes the following material that was not created by this project.
 
 ## GHS hazard pictograms
 
-- **Files:** `src/KemiKoll.Web/wwwroot/img/ghs/GHS01.svg` – `GHS09.svg`, and PNG copies for the PDF export
-  in `src/KemiKoll.Infrastructure/Exports/Pictograms/GHS01.png` – `GHS09.png`
+- **Files:** `src/SDBkoll.Web/wwwroot/img/ghs/GHS01.svg` – `GHS09.svg`, and PNG copies for the PDF export
+  in `src/SDBkoll.Infrastructure/Exports/Pictograms/GHS01.png` – `GHS09.png`
   (converted with `rsvg-convert -w 160 -h 160 -b white`)
 - **What:** the nine official hazard pictograms of the UN Globally Harmonized System (GHS),
   as required on labels by the EU CLP Regulation (EC) No 1272/2008, Annex V.
@@ -46,6 +46,6 @@ See each file page above for its licence terms.
 
 ## Noto Sans (font)
 
-- **What:** the font of the PDF export, built into `KemiKoll.Infrastructure` (`src/KemiKoll.Infrastructure/Exports/Fonts/`). Regular and Bold, version 2.015.
+- **What:** the font of the PDF export, built into `SDBkoll.Infrastructure` (`src/SDBkoll.Infrastructure/Exports/Fonts/`). Regular and Bold, version 2.015.
 - **Source:** https://github.com/notofonts/latin-greek-cyrillic (files from the npm package `@expo-google-fonts/noto-sans` 0.4.2)
-- **License:** SIL Open Font License 1.1, © 2022 The Noto Project Authors. The full license text is in `src/KemiKoll.Infrastructure/Exports/Fonts/OFL.txt`.
+- **License:** SIL Open Font License 1.1, © 2022 The Noto Project Authors. The full license text is in `src/SDBkoll.Infrastructure/Exports/Fonts/OFL.txt`.
