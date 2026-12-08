@@ -1,7 +1,7 @@
 using System.Globalization;
 
-using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.DocumentObjectModel;
+using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
 
 using SDBkoll.Application.Exports;

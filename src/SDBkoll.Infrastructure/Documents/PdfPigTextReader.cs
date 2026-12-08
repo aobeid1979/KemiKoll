@@ -1,9 +1,9 @@
 using SDBkoll.Application.Documents;
 
+using UglyToad.PdfPig;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 using UglyToad.PdfPig.Exceptions;
-using UglyToad.PdfPig;
 
 namespace SDBkoll.Infrastructure.Documents;
 

@@ -4,12 +4,12 @@ using SDBkoll.Application.Documents;
 using SDBkoll.Application.Exports;
 using SDBkoll.Application.Products;
 using SDBkoll.Application.SafetyDataSheets;
-using SDBkoll.Infrastructure.Persistence;
 using SDBkoll.Infrastructure;
+using SDBkoll.Infrastructure.Persistence;
+using SDBkoll.Web;
 using SDBkoll.Web.Components;
 using SDBkoll.Web.Development;
 using SDBkoll.Web.Exports;
-using SDBkoll.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 

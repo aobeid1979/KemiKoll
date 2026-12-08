@@ -1,8 +1,8 @@
 using System.Globalization;
 
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml;
 
 using SDBkoll.Application.Exports;
 using SDBkoll.Application.Products;
