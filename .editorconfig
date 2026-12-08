@@ -1,4 +1,4 @@
-# KemiKoll code style.
+# SDBkoll code style.
 # Read by Visual Studio, VS Code, Rider and `dotnet format`, so every editor
 # and the CI pipeline apply the same rules.
 # Base generated with `dotnet new editorconfig`, then adjusted below.

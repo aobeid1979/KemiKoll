@@ -1,6 +1,6 @@
 <Project>
   <!--
-    Shared build settings for every project in the KemiKoll solution.
+    Shared build settings for every project in the SDBkoll solution.
     MSBuild imports this file automatically into each .csproj below this folder,
     so the rules are defined once and apply everywhere.
   -->
@@ -30,7 +30,7 @@
   </PropertyGroup>
 
   <!-- The Blazor UI is exempt from the XML documentation rule. -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'KemiKoll.Web'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SDBkoll.Web'">
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 

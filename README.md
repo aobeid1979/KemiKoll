@@ -1,22 +1,24 @@
-# KemiKoll
+# SDBkoll
 
-[![CI](https://github.com/aobeid1979/KemiKoll/actions/workflows/ci.yml/badge.svg)](https://github.com/aobeid1979/KemiKoll/actions/workflows/ci.yml)
+[![CI](https://github.com/aobeid1979/SDBkoll/actions/workflows/ci.yml/badge.svg)](https://github.com/aobeid1979/SDBkoll/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 **Chemical inventory and safety data sheet management for small workshops in Sweden.**
+
+*SDB* stands for *säkerhetsdatablad* (safety data sheet). Until version 0.5.0 the project was called KemiKoll.
 
 Swedish workplaces that use chemical products must keep a chemical inventory
 (*kemikalieförteckning*) and a safety data sheet (*säkerhetsdatablad*) for every
 hazardous product. Car workshops, CNC shops, hair salons and cleaning companies
 usually manage this with scattered PDF files and spreadsheets.
 
-KemiKoll keeps it in one place: which products you have, how hazardous they are,
+SDBkoll keeps it in one place: which products you have, how hazardous they are,
 and whether each data sheet is present and up to date. The goal is that a workshop
 uploads its data sheets as PDF files and an AI agent fills in the inventory.
 
 > **Status:** early development — version **0.5.0**. See the [roadmap](docs/roadmap.md).
 >
-> KemiKoll is a support tool. It does not replace the employer's legal responsibility
+> SDBkoll is a support tool. It does not replace the employer's legal responsibility
 > or professional advice.
 
 ## What works today
@@ -57,16 +59,16 @@ uploads its data sheets as PDF files and an AI agent fills in the inventory.
 
 ```
 src/
-  KemiKoll.Domain/          Business rules: products, hazard statements, pictograms,
+  SDBkoll.Domain/          Business rules: products, hazard statements, pictograms,
                             safety data sheets, companies. Depends on nothing.
-  KemiKoll.Application/     Use cases (add product, list products, add data sheet)
+  SDBkoll.Application/     Use cases (add product, list products, add data sheet)
                             and storage interfaces. Depends on Domain only.
-  KemiKoll.Infrastructure/  Storage: PostgreSQL with EF Core (and in-memory versions),
+  SDBkoll.Infrastructure/  Storage: PostgreSQL with EF Core (and in-memory versions),
                             database mapping and migrations.
-  KemiKoll.Web/             Blazor UI and the composition root (Program.cs).
+  SDBkoll.Web/             Blazor UI and the composition root (Program.cs).
 tests/
-  KemiKoll.Domain.Tests/
-  KemiKoll.Application.Tests/
+  SDBkoll.Domain.Tests/
+  SDBkoll.Application.Tests/
 docs/
   roadmap.md                Phases and versions.
   decisions/                Architecture decision records: why we chose what we chose.
@@ -77,14 +79,14 @@ docs/
 Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
-git clone https://github.com/aobeid1979/KemiKoll.git
-cd KemiKoll
+git clone https://github.com/aobeid1979/SDBkoll.git
+cd SDBkoll
 dotnet test
-dotnet run --project src/KemiKoll.Web
+dotnet run --project src/SDBkoll.Web
 ```
 
 Open the address shown in the terminal and go to **Products**.
-Tip: `dotnet watch --project src/KemiKoll.Web` restarts automatically when you save a file.
+Tip: `dotnet watch --project src/SDBkoll.Web` restarts automatically when you save a file.
 
 ### Local database (PostgreSQL in Docker)
 
@@ -119,7 +121,7 @@ The database is only reachable from your own computer (`localhost:5432`).
 ### Database tables (EF Core migrations)
 
 The tables are created and updated by EF Core *migrations* in
-`src/KemiKoll.Infrastructure/Persistence/Migrations`. The `dotnet ef` tool is listed in
+`src/SDBkoll.Infrastructure/Persistence/Migrations`. The `dotnet ef` tool is listed in
 `.config/dotnet-tools.json`; install it once per clone:
 
 ```bash
@@ -129,13 +131,13 @@ dotnet tool restore
 Create or update the tables in your local database (use the password from your `.env`):
 
 ```bash
-dotnet ef database update --project src/KemiKoll.Infrastructure --connection "Host=localhost;Port=5432;Database=kemikoll;Username=kemikoll;Password=<your password>"
+dotnet ef database update --project src/SDBkoll.Infrastructure --connection "Host=localhost;Port=5432;Database=kemikoll;Username=kemikoll;Password=<your password>"
 ```
 
 After changing the database mapping, add a migration and commit it:
 
 ```bash
-dotnet ef migrations add <DescriptiveName> --project src/KemiKoll.Infrastructure --output-dir Persistence/Migrations
+dotnet ef migrations add <DescriptiveName> --project src/SDBkoll.Infrastructure --output-dir Persistence/Migrations
 ```
 
 CI fails if the mapping was changed without a migration.
@@ -146,7 +148,7 @@ The connection string is stored with .NET **User Secrets**: on your own computer
 project folder, never in Git. Set it once (use the password from your `.env`):
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:KemiKoll" "Host=localhost;Port=5432;Database=kemikoll;Username=kemikoll;Password=<your password>" --project src/KemiKoll.Web
+dotnet user-secrets set "ConnectionStrings:SDBkoll" "Host=localhost;Port=5432;Database=kemikoll;Username=kemikoll;Password=<your password>" --project src/SDBkoll.Web
 ```
 
 When the app starts, the log shows **`Storage: PostgreSQL`** (or `Storage: in memory` if no
@@ -157,7 +159,7 @@ At startup the app checks the database and stops with one clear message if it ca
 *The database is missing these migrations …* → run `dotnet ef database update` (see above).
 
 ```bash
-dotnet user-secrets remove "ConnectionStrings:KemiKoll" --project src/KemiKoll.Web
+dotnet user-secrets remove "ConnectionStrings:SDBkoll" --project src/SDBkoll.Web
 ```
 
 ## Contributing
@@ -169,7 +171,7 @@ Changes are listed in the [CHANGELOG](CHANGELOG.md).
 
 Copyright (C) 2026 aobeid1979
 
-KemiKoll is free software: you can redistribute it and/or modify it under the terms of the
+SDBkoll is free software: you can redistribute it and/or modify it under the terms of the
 **GNU Affero General Public License version 3** as published by the Free Software Foundation.
 See [LICENSE](LICENSE).
 

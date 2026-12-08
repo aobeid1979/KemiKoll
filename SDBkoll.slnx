@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SDBkoll.Application/SDBkoll.Application.csproj" />
+    <Project Path="src/SDBkoll.Domain/SDBkoll.Domain.csproj" />
+    <Project Path="src/SDBkoll.Infrastructure/SDBkoll.Infrastructure.csproj" />
+    <Project Path="src/SDBkoll.Web/SDBkoll.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SDBkoll.Application.Tests/SDBkoll.Application.Tests.csproj" />
+    <Project Path="tests/SDBkoll.Domain.Tests/SDBkoll.Domain.Tests.csproj" />
+    <Project Path="tests/SDBkoll.Infrastructure.Tests/SDBkoll.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

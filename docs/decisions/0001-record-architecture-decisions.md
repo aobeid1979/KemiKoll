@@ -5,7 +5,7 @@
 
 ## Context
 
-KemiKoll is built step by step, one small pull request at a time. Months later we need
+SDBkoll is built step by step, one small pull request at a time. Months later we need
 to know not only *what* the code does but *why* it was designed that way.
 
 ## Decision

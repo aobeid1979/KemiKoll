@@ -5,7 +5,7 @@
 
 ## Context
 
-KemiKoll warns when a safety data sheet may be outdated. REACH sets no fixed expiry date
+SDBkoll warns when a safety data sheet may be outdated. REACH sets no fixed expiry date
 for a data sheet: the supplier must update it when new information becomes available.
 Companies therefore choose how often they check with the supplier. Options considered:
 a fixed 3 years, a fixed 5 years, or a setting per company.
