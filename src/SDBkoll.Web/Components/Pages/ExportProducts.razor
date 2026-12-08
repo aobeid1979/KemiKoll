@@ -4,6 +4,7 @@
 @using SDBkoll.Application.Products
 @using SDBkoll.Web.Exports
 @inject ListProducts ListProducts
+@inject ListLocations ListLocations
 
 @*
     The export page: choose which products go into the file and in which order, like the
@@ -38,6 +39,20 @@ else
                 <option value="@ProductFilter.Hazardous">Hazardous</option>
             </select>
         </div>
+        @if (_locations.Count > 0)
+        {
+            <div class="field">
+                <label for="location">Location</label>
+                <select id="location" @bind="_location">
+                    <option value="">All locations</option>
+                    @foreach (var location in _locations)
+                    {
+                        <option value="@location">@location</option>
+                    }
+                </select>
+                <small class="hint">For example one chemical inventory per room. Products without a location are left out when a location is chosen.</small>
+            </div>
+        }
         <div class="field">
             <label for="q">Search</label>
             <input id="q" type="search" @bind="_searchText" @bind:event="oninput" placeholder="Name, supplier, location or code, e.g. aspen H225" />
@@ -173,10 +188,12 @@ else
     private DateOnly? _changedFrom;
     private DateOnly? _changedTo;
     private InventorySort _sort = InventorySort.Name;
+    private string _location = string.Empty;
+    private IReadOnlyList<string> _locations = [];
     private readonly HashSet<InventoryColumn> _columns = [.. InventoryColumns.Default];
 
     private InventorySelection Selection => new(
-        _searchText, _filter, _revisionFrom, _revisionTo, _addedFrom, _addedTo, _changedFrom, _changedTo, _sort);
+        _searchText, _filter, _revisionFrom, _revisionTo, _addedFrom, _addedTo, _changedFrom, _changedTo, _sort, _location);
 
     // The same rule as the export itself (InventorySelection.Apply), so the count is exactly the file's rows.
     private int MatchCount => _products is null ? 0 : Selection.Apply(_products).Count;
@@ -188,6 +205,7 @@ else
 
         _products = await ListProducts.ExecuteAsync();
         _spans = InventoryDateSpans.From(_products);
+        _locations = await ListLocations.ExecuteAsync();
     }
 
     private void ToggleColumn(InventoryColumn column, ChangeEventArgs e)

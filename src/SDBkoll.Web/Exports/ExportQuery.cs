@@ -22,6 +22,7 @@ namespace SDBkoll.Web.Exports;
 /// <param name="ChangedFrom">Earliest date last edited.</param>
 /// <param name="ChangedTo">Latest date last edited.</param>
 /// <param name="Sort">Order of the rows.</param>
+/// <param name="Location">Only products at this location; missing for every location.</param>
 /// <param name="Columns">
 /// The ticked columns, for example <c>columns=Product&amp;columns=Supplier</c>.
 /// Missing (an old link without columns) means the default columns.
@@ -36,7 +37,8 @@ internal sealed record ExportQuery(
     [FromQuery(Name = "changedFrom")] DateOnly? ChangedFrom,
     [FromQuery(Name = "changedTo")] DateOnly? ChangedTo,
     [FromQuery(Name = "sort")] InventorySort? Sort,
-    [FromQuery(Name = "columns")] string[]? Columns)
+    [FromQuery(Name = "columns")] string[]? Columns,
+    [FromQuery(Name = "location")] string? Location)
 {
     /// <summary>The options as the Application layer's selection.</summary>
     /// <returns>The selection to export.</returns>
@@ -49,7 +51,8 @@ internal sealed record ExportQuery(
         AddedTo,
         ChangedFrom,
         ChangedTo,
-        Sort ?? InventorySort.Name);
+        Sort ?? InventorySort.Name,
+        Location);
 
     /// <summary>The ticked columns; unknown names are ignored. <see langword="null"/> = default columns.</summary>
     /// <returns>The columns, or <see langword="null"/>.</returns>
