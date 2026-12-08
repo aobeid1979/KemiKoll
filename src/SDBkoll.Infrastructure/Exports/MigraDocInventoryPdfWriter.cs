@@ -37,6 +37,7 @@ public sealed class MigraDocInventoryPdfWriter : IInventoryPdfWriter
     {
         InventoryColumn.Product => 3.2,
         InventoryColumn.Supplier => 2.8,
+        InventoryColumn.Location => 2.0,
         InventoryColumn.HazardStatements => 2.4,
         InventoryColumn.Pictograms => 2.6, // room for four pictogram images side by side
         InventoryColumn.Hazardous => 1.1,
