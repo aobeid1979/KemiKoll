@@ -38,6 +38,10 @@ public enum InventorySort
 /// <param name="ChangedFrom">Earliest date the product was last edited.</param>
 /// <param name="ChangedTo">Latest date the product was last edited.</param>
 /// <param name="Sort">The order of the rows.</param>
+/// <param name="Location">
+/// Only products at this location (upper/lower case ignored), for example one inventory per room;
+/// <see langword="null"/>/blank for every location.
+/// </param>
 public sealed record InventorySelection(
     string? SearchText = null,
     ProductFilter Filter = ProductFilter.All,
@@ -47,7 +51,8 @@ public sealed record InventorySelection(
     DateOnly? AddedTo = null,
     DateOnly? ChangedFrom = null,
     DateOnly? ChangedTo = null,
-    InventorySort Sort = InventorySort.Name)
+    InventorySort Sort = InventorySort.Name,
+    string? Location = null)
 {
     /// <summary>Every product, sorted by name.</summary>
     public static InventorySelection Everything { get; } = new();
@@ -84,7 +89,9 @@ public sealed record InventorySelection(
         var selected = ProductSearch.Filter(products, SearchText, Filter)
             .Where(p => (RevisionFrom is null && RevisionTo is null) || IsBetween(p.DataSheetRevisionDate, RevisionFrom, RevisionTo))
             .Where(p => IsBetween(p.AddedOn, AddedFrom, AddedTo))
-            .Where(p => IsBetween(p.LastChangedOn, ChangedFrom, ChangedTo));
+            .Where(p => IsBetween(p.LastChangedOn, ChangedFrom, ChangedTo))
+            .Where(p => string.IsNullOrWhiteSpace(Location)
+                || string.Equals(p.Location, Location.Trim(), StringComparison.OrdinalIgnoreCase));
 
         return Sorted(selected).ToList();
     }
@@ -104,6 +111,11 @@ public sealed record InventorySelection(
         else if (Filter == ProductFilter.Hazardous)
         {
             parts.Add("Hazardous");
+        }
+
+        if (!string.IsNullOrWhiteSpace(Location))
+        {
+            parts.Add($"Location: {Location.Trim()}");
         }
 
         if (!string.IsNullOrWhiteSpace(SearchText))
