@@ -1,4 +1,4 @@
-# Local development database for KemiKoll.
+# Local development database for SDBkoll.
 #
 #   Start:  docker compose up -d
 #   Stop:   docker compose down        (data is kept)
@@ -7,6 +7,9 @@
 # Settings (user name, password, port) are read from the .env file next to this file.
 # Copy .env.example to .env first. The .env file is ignored by Git.
 
+# The app was renamed from KemiKoll to SDBkoll. The Docker and database names below keep the old
+# name on purpose: Docker names the data volume after "name:", so renaming it would start with an
+# empty database. They are only names on your computer and are never shown in the app.
 name: kemikoll
 
 services:
