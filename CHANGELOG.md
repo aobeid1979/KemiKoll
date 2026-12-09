@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
+The app is now called SDBkoll. The original data sheet PDF is stored and can be opened,
+products have a location, and the inventory can be exported per location.
+
 ### Changed
 - **Renamed from KemiKoll to SDBkoll** (SDB = *säkerhetsdatablad*, safety data sheet), to match the domain name. Projects, namespaces, the solution, page titles, PDF footer and export file names (`sdbkoll-inventory-….xlsx/.pdf`) use the new name. The local database and Docker names stay `kemikoll`, so existing data is kept. A connection string saved under the old key `ConnectionStrings:KemiKoll` still works, with a warning at startup.
 
@@ -103,7 +108,8 @@ The domain model: all business rules, no database or UI.
 - Clean Architecture solution on .NET 10, xUnit tests with architecture rules,
   shared build rules, GitHub Actions CI and branch protection. (#1–#6)
 
-[Unreleased]: https://github.com/aobeid1979/SDBkoll/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/aobeid1979/SDBkoll/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/aobeid1979/SDBkoll/compare/v0.2.0...v0.3.0
