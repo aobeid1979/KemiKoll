@@ -16,7 +16,7 @@ SDBkoll keeps it in one place: which products you have, how hazardous they are,
 and whether each data sheet is present and up to date. The goal is that a workshop
 uploads its data sheets as PDF files and an AI agent fills in the inventory.
 
-> **Status:** early development — version **0.5.0**. See the [roadmap](docs/roadmap.md).
+> **Status:** early development — version **0.6.0**. See the [roadmap](docs/roadmap.md).
 >
 > SDBkoll is a support tool. It does not replace the employer's legal responsibility
 > or professional advice.
@@ -37,10 +37,11 @@ uploads its data sheets as PDF files and an AI agent fills in the inventory.
 - **CLP pictogram check:** the pictograms are compared with the H-codes (incl. the CLP precedence rules).
   Missing or unexpected pictograms are shown in the form and the list; when a data sheet shows its
   pictograms only as images, they are suggested from the H-codes.
-- **Search and filter** the list as you type (name, supplier, H-code, GHS code), with quick filters
+- **Location per product** (for example "Paint room"), with suggestions from the locations already used.
+- **Search and filter** the list as you type (name, supplier, location, H-code, GHS code), with quick filters
   *All · Needs attention · Hazardous*. A warning when you add a product that is already in the list.
 - **Export to Excel or PDF** (a printable kemikalieförteckning, A4 landscape with pictogram images).
-  The export page lets you choose filter, search, revision / added / last edited date ranges, sorting and
+  The export page lets you choose location, filter, search, revision / added / last edited date ranges, sorting and
   columns; it shows the dates your products have and counts the result before you download.
 - **PostgreSQL storage**: products and data sheets survive a restart. Without a database configured, data is kept in memory.
 - Example data in Development mode when the inventory is empty.

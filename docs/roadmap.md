@@ -45,13 +45,15 @@ The main feature: upload a safety data sheet, and the product is filled in.
 - [x] Export page: filter, date ranges, sorting and columns, with hints and a live count (#35, #37, #38, #41)
 - [x] Export the chemical inventory to Excel and PDF, with pictogram images (#34, #39, #40)
 
-## ⏭️ v0.6.0 — Data sheet files and workplaces
-- [ ] Store the PDF file itself, so it can be opened later
-- [ ] Tests with real, public safety data sheets
-- [ ] Storage location (workplace) per product, also as an export filter and column
-- [ ] Optional later: AI for the fields the rules cannot find
+## ✅ v0.6.0 — Data sheet files and locations
+- [x] Store the PDF file itself and open it from the edit page (#43, #44, [decision 0008](decisions/0008-store-data-sheet-files-in-database.md))
+- [x] Location per product, with suggestions and search (#45, #46)
+- [x] Export per location, and a Location column (#48)
+- [x] Renamed to SDBkoll (#47)
+- [x] Data sheet sample library, and private checks of real PDFs (#49). Real data sheets are not published, because they belong to their manufacturers.
+- [ ] *Moved to later:* AI for the fields the rules cannot find
 
-## v0.7.0 — Companies and accounts
+## ⏭️ v0.7.0 — Companies and accounts
 - [ ] Sign in; one company with several users
 - [ ] Company settings, including its own review age
 - [ ] Each company sees only its own data
