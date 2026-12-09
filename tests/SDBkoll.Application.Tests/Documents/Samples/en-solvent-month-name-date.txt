@@ -1,0 +1,27 @@
+SAFETY DATA SHEET
+according to Regulation (EC) No 1907/2006 as amended by (EU) 2020/878
+Revision date: 14 February 2025
+Supersedes: 3 May 2021
+
+SECTION 1: Identification of the substance/mixture and of the company/undertaking
+1.1 Product identifier
+Thinner 500 Fast
+1.3 Details of the supplier of the safety data sheet
+Sample Coatings Ltd
+Unit 4, Example Park, Leeds
+
+SECTION 2: Hazards identification
+2.2 Label elements
+Hazard pictograms
+GHS02 GHS07 GHS08
+Signal word: Danger
+Hazard statements
+H225 Highly flammable liquid and vapour.
+H304 May be fatal if swallowed and enters airways.
+H336 May cause drowsiness or dizziness.
+H373 May cause damage to organs through prolonged or repeated exposure.
+EUH066 Repeated exposure may cause skin dryness or cracking.
+
+SECTION 3: Composition/information on ingredients
+Xylene  CAS 1330-20-7  H226, H312, H332, H315
+SECTION 16: Other information

@@ -62,6 +62,13 @@ Examples: `feat: add PDF upload`, `test: cover hazard statement parsing`.
   and commit the generated files. Never edit a migration that is already merged; add a new one.
 - Run `dotnet format SDBkoll.slnx` if CI reports a formatting error.
 
+## Data sheet samples
+
+When a data sheet is read wrongly and you fix a rule, add a sample so it stays fixed: a short
+`name.txt` written in the layout of that data sheet (not a copy of it) and its
+`name.expected.json`, in `tests/SDBkoll.Application.Tests/Documents/Samples/`.
+Real PDFs are tested privately in `samples/private/`. See [samples/README.md](samples/README.md).
+
 ## Recording decisions
 
 Significant technical or product decisions are written down in

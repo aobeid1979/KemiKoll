@@ -1,0 +1,14 @@
+{
+  "productName": "Avfettning Plus Verkstad",
+  "supplier": "Exempelkemi Norden AB",
+  "revisionDate": "2024-03-15",
+  "languageCode": "sv",
+  "hazardCodes": [
+    "H315",
+    "H319"
+  ],
+  "pictogramCodes": [
+    "GHS07"
+  ],
+  "warnings": []
+}

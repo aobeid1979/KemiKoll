@@ -15,6 +15,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The sample data sheet texts and their expected results, read by SafetyDataSheetSamplesTests. -->
+  <ItemGroup>
+    <None Include="Documents\Samples\*.txt;Documents\Samples\*.expected.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\SDBkoll.Application\SDBkoll.Application.csproj" />
   </ItemGroup>

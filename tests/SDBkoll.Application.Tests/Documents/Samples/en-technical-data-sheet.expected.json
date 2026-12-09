@@ -1,0 +1,12 @@
+{
+  "productName": null,
+  "supplier": null,
+  "revisionDate": null,
+  "languageCode": null,
+  "hazardCodes": [],
+  "pictogramCodes": [],
+  "warnings": [
+    "This does not look like a safety data sheet: its numbered sections (1–16) were not found. A technical data sheet or product sheet is not enough; ask the supplier for the safety data sheet.",
+    "No revision date was found. Enter it from the data sheet."
+  ]
+}

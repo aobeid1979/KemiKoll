@@ -1,0 +1,4 @@
+# The sample data sheet texts and expected results are compared exactly: keep LF line endings
+# on every computer, so a Windows checkout gives the same text as CI.
+tests/**/Samples/*.txt text eol=lf
+tests/**/Samples/*.json text eol=lf

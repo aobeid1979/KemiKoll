@@ -493,3 +493,6 @@ secrets.json
 
 # Uploaded safety data sheets stored locally during development
 /uploads/
+
+# Real safety data sheets used for local tests (belong to their manufacturers; see samples/README.md)
+/samples/private/

@@ -10,6 +10,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Renamed from KemiKoll to SDBkoll** (SDB = *säkerhetsdatablad*, safety data sheet), to match the domain name. Projects, namespaces, the solution, page titles, PDF footer and export file names (`sdbkoll-inventory-….xlsx/.pdf`) use the new name. The local database and Docker names stay `kemikoll`, so existing data is kept. A connection string saved under the old key `ConnectionStrings:KemiKoll` still works, with a warning at startup.
 
 ### Added
+- Data sheet sample library: sample texts with expected results (`tests/…/Documents/Samples`, run in CI), and a private folder `samples/private/` for your own real PDFs, checked locally by `dotnet test` and never uploaded (see `samples/README.md`).
 - Export by location: choose a location on the export page (for example one kemikalieförteckning per room), and tick the new **Location** column for Excel and PDF. The chosen location is written under the title.
 - Location suggestions: the Location field suggests the locations already used (one spelling each), so the same place is typed the same way. The search box on the product list (and the export page) also finds products by location.
 - Location per product (optional, for example "Paint room"): on the add and edit pages and as a column in the product list (migration `AddProductLocation`; existing products have none). The duplicate warning now compares name, supplier **and** location, so the same product in two places can be added without a warning.
