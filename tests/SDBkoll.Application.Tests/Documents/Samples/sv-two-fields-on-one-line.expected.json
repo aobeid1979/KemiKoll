@@ -1,0 +1,17 @@
+{
+  "productName": "Parts Cleaner Spray",
+  "supplier": "Verkstadsgrossisten i Småland AB",
+  "revisionDate": "2023-11-20",
+  "languageCode": "sv",
+  "hazardCodes": [
+    "H222",
+    "H229",
+    "H315",
+    "H336"
+  ],
+  "pictogramCodes": [
+    "GHS02",
+    "GHS07"
+  ],
+  "warnings": []
+}

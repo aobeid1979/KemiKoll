@@ -1,0 +1,19 @@
+{
+  "productName": "Thinner 500 Fast",
+  "supplier": "Sample Coatings Ltd",
+  "revisionDate": "2025-02-14",
+  "languageCode": "en",
+  "hazardCodes": [
+    "H225",
+    "H304",
+    "H336",
+    "H373",
+    "EUH066"
+  ],
+  "pictogramCodes": [
+    "GHS02",
+    "GHS07",
+    "GHS08"
+  ],
+  "warnings": []
+}

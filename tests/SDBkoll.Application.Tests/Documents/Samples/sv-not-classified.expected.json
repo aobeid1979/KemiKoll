@@ -1,0 +1,11 @@
+{
+  "productName": "Handrengöring Mild",
+  "supplier": "Exempelkemi Norden AB",
+  "revisionDate": "2022-09-01",
+  "languageCode": "sv",
+  "hazardCodes": [],
+  "pictogramCodes": [],
+  "warnings": [
+    "No H-codes were found in section 2. Some data sheets, for example from outside the EU, write only the hazard text. If the product is classified as hazardous, enter the codes by hand."
+  ]
+}

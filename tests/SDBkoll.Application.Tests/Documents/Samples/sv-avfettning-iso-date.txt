@@ -1,0 +1,31 @@
+SÄKERHETSDATABLAD
+enligt förordning (EG) nr 1907/2006, bilaga II
+Revisionsdatum: 2024-03-15                Version: 2.1
+
+AVSNITT 1: Namnet på ämnet/blandningen och bolaget/företaget
+1.1 Produktbeteckning
+Handelsnamn: Avfettning Plus Verkstad
+1.2 Relevanta identifierade användningar
+Avfettningsmedel för yrkesmässigt bruk.
+1.3 Närmare upplysningar om den som tillhandahåller säkerhetsdatablad
+Leverantör: Exempelkemi Norden AB
+Storgatan 12, 553 20 Jönköping
+1.4 Telefonnummer för nödsituationer: 112
+
+AVSNITT 2: Farliga egenskaper
+2.1 Klassificering av ämnet eller blandningen
+Skin Irrit. 2; H315   Eye Irrit. 2; H319
+2.2 Märkningsuppgifter
+Faropiktogram: GHS07
+Signalord: Varning
+Faroangivelser
+H315 Irriterar huden.
+H319 Orsakar allvarlig ögonirritation.
+Skyddsangivelser
+P280 Använd skyddshandskar.
+
+AVSNITT 3: Sammansättning/information om beståndsdelar
+Alkoholetoxilat  CAS 68439-46-3  H302, H318, H412
+
+AVSNITT 4: Åtgärder vid första hjälpen
+AVSNITT 16: Annan information
