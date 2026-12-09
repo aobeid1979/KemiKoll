@@ -110,4 +110,30 @@ public class InventorySelectionTests
 
         Assert.Equal(new InventorySelection("aspen", ProductFilter.Hazardous, Sort: InventorySort.Supplier), cleared);
     }
+
+    [Fact]
+    public void Location_OnlyThatLocation_IgnoringCase()
+    {
+        IReadOnlyList<ProductSummary> products =
+        [
+            Aceton with { Location = "Paint room" },
+            Bensin with { Location = "Workshop" },
+            Lack,
+        ];
+
+        var selected = new InventorySelection(Location: " paint ROOM ").Apply(products);
+
+        Assert.Equal("Aceton", Assert.Single(selected).Name);
+    }
+
+    [Fact]
+    public void Location_Blank_IsEveryLocation()
+    {
+        Assert.True(new InventorySelection(Location: " ").IsEverything);
+        AssertNames(new InventorySelection(Location: ""), "Aceton", "Bensin", "Lack");
+    }
+
+    [Fact]
+    public void Describe_Location() =>
+        Assert.Equal("Hazardous · Location: Paint room", new InventorySelection(Filter: ProductFilter.Hazardous, Location: "Paint room").Describe());
 }

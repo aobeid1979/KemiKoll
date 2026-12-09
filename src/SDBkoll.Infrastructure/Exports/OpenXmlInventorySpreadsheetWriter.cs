@@ -37,6 +37,7 @@ public sealed class OpenXmlInventorySpreadsheetWriter : IInventorySpreadsheetWri
     {
         InventoryColumn.Product => 32,
         InventoryColumn.Supplier => 28,
+        InventoryColumn.Location => 20,
         InventoryColumn.HazardStatements => 24,
         InventoryColumn.Pictograms => 22,
         InventoryColumn.Hazardous => 11,

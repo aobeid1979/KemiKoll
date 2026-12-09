@@ -12,6 +12,9 @@ public enum InventoryColumn
     /// <summary>Supplier.</summary>
     Supplier,
 
+    /// <summary>Where the product is kept, for example "Paint room".</summary>
+    Location,
+
     /// <summary>Hazard statement codes, for example "H225, H319".</summary>
     HazardStatements,
 
@@ -83,6 +86,7 @@ public static class InventoryColumns
     {
         InventoryColumn.Product => "Product",
         InventoryColumn.Supplier => "Supplier",
+        InventoryColumn.Location => "Location",
         InventoryColumn.HazardStatements => "Hazard statements",
         InventoryColumn.Pictograms => "Pictograms",
         InventoryColumn.Hazardous => "Hazardous",
@@ -129,6 +133,7 @@ public static class InventoryColumns
         {
             InventoryColumn.Product => product.Name,
             InventoryColumn.Supplier => product.Supplier,
+            InventoryColumn.Location => product.Location ?? string.Empty,
             InventoryColumn.HazardStatements => string.Join(", ", product.HazardCodes),
             InventoryColumn.Pictograms => string.Join(", ", product.PictogramCodes),
             InventoryColumn.Hazardous => product.IsHazardous ? "Yes" : "No",

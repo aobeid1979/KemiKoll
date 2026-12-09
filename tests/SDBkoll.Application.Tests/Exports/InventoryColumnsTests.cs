@@ -7,7 +7,7 @@ public class InventoryColumnsTests
 {
     private static readonly ProductSummary Bensin = new(
         Guid.NewGuid(), "Bensin", "Aspen AB", ["H224", "H304"], ["GHS02", "GHS08"], true,
-        DataSheetStatus.DueForReview, new DateOnly(2021, 3, 10), [], [], new DateOnly(2026, 11, 5), new DateOnly(2026, 11, 20));
+        DataSheetStatus.DueForReview, new DateOnly(2021, 3, 10), [], [], new DateOnly(2026, 11, 5), new DateOnly(2026, 11, 20), "Paint room");
 
     [Fact]
     public void Normalize_Null_GivesDefaultColumns() =>
@@ -29,6 +29,7 @@ public class InventoryColumnsTests
     [Theory]
     [InlineData(InventoryColumn.Product, "Bensin")]
     [InlineData(InventoryColumn.Supplier, "Aspen AB")]
+    [InlineData(InventoryColumn.Location, "Paint room")]
     [InlineData(InventoryColumn.HazardStatements, "H224, H304")]
     [InlineData(InventoryColumn.Pictograms, "GHS02, GHS08")]
     [InlineData(InventoryColumn.Hazardous, "Yes")]
@@ -44,6 +45,10 @@ public class InventoryColumnsTests
         Assert.Equal(new DateOnly(2026, 11, 20), InventoryColumns.Date(Bensin, InventoryColumn.LastEdited));
         Assert.Null(InventoryColumns.Date(Bensin, InventoryColumn.Supplier));
     }
+
+    [Fact]
+    public void Text_NoLocation_IsEmpty() =>
+        Assert.Equal(string.Empty, InventoryColumns.Text(Bensin with { Location = null }, InventoryColumn.Location));
 
     [Fact]
     public void EveryColumn_HasAHeader() =>

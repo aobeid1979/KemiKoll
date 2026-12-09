@@ -30,6 +30,11 @@ internal static class ExportLinks
             query.Add(new("q", selection.SearchText.Trim()));
         }
 
+        if (!string.IsNullOrWhiteSpace(selection.Location))
+        {
+            query.Add(new("location", selection.Location.Trim()));
+        }
+
         if (selection.Filter != ProductFilter.All)
         {
             query.Add(new("filter", selection.Filter.ToString()));

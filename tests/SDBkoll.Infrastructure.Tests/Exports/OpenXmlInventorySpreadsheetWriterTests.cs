@@ -110,4 +110,15 @@ public class OpenXmlInventorySpreadsheetWriterTests
         var serial = double.Parse(cells["C5"].CellValue!.Text, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(new DateTime(2026, 11, 20), DateTime.FromOADate(serial));
     }
+
+    [Fact]
+    public void Write_LocationColumn()
+    {
+        InventoryColumn[] columns = [InventoryColumn.Product, InventoryColumn.Location];
+        var cells = WriteAndRead(new InventorySheet([Bensin with { Location = "Paint room" }, Oil], ExportDate, Columns: columns));
+
+        Assert.Equal("Location", Text(cells, "B4"));
+        Assert.Equal("Paint room", Text(cells, "B5"));
+        Assert.Equal(string.Empty, Text(cells, "B6"));
+    }
 }
