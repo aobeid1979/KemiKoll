@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 using SDBkoll.Domain.Products;
 using SDBkoll.Domain.SafetyDataSheets;
+using SDBkoll.Infrastructure.Accounts;
 
 namespace SDBkoll.Infrastructure.Persistence;
 
@@ -11,9 +14,13 @@ namespace SDBkoll.Infrastructure.Persistence;
 /// <remarks>
 /// The domain classes contain no database code. How each class is stored is described
 /// in the configuration classes in the <c>Configurations</c> folder, which are found automatically.
+/// The base class <see cref="IdentityDbContext{TUser, TRole, TKey}"/> adds the user account tables
+/// of ASP.NET Core Identity (<c>AspNetUsers</c>, <c>AspNetRoles</c>, …; decision 0009). They keep
+/// Identity's standard names, so Microsoft's documentation and tools apply to them unchanged.
 /// </remarks>
 /// <param name="options">Database provider and connection string, set up in <c>Program.cs</c>.</param>
-public sealed class SDBkollDbContext(DbContextOptions<SDBkollDbContext> options) : DbContext(options)
+public sealed class SDBkollDbContext(DbContextOptions<SDBkollDbContext> options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
 {
     /// <summary>The chemical products (table <c>products</c>).</summary>
     public DbSet<ChemicalProduct> Products => Set<ChemicalProduct>();
@@ -25,11 +32,14 @@ public sealed class SDBkollDbContext(DbContextOptions<SDBkollDbContext> options)
     public DbSet<StoredDataSheetFile> DataSheetFiles => Set<StoredDataSheetFile>();
 
     /// <inheritdoc />
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(modelBuilder);
+        ArgumentNullException.ThrowIfNull(builder);
+
+        // The Identity tables first; then SDBkoll's own tables.
+        base.OnModelCreating(builder);
 
         // Applies every IEntityTypeConfiguration in this assembly.
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(SDBkollDbContext).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(SDBkollDbContext).Assembly);
     }
 }

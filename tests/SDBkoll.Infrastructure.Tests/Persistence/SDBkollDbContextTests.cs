@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 using SDBkoll.Domain.Hazards;
 using SDBkoll.Domain.Products;
 using SDBkoll.Domain.SafetyDataSheets;
+using SDBkoll.Infrastructure.Accounts;
 using SDBkoll.Infrastructure.Persistence;
 
 namespace SDBkoll.Infrastructure.Tests.Persistence;
@@ -49,6 +51,16 @@ public sealed class SDBkollDbContextTests : IDisposable
         var foreignKey = Assert.Single(entity.GetForeignKeys());
         Assert.Equal(typeof(ChemicalProduct), foreignKey.PrincipalEntityType.ClrType);
         Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
+    }
+
+    [Fact]
+    public void UserAccounts_UseIdentityTablesWithGuidKeys()
+    {
+        var users = _context.Model.FindEntityType(typeof(AppUser))!;
+
+        Assert.Equal("AspNetUsers", users.GetTableName());
+        Assert.Equal(typeof(Guid), users.FindPrimaryKey()!.Properties.Single().ClrType);
+        Assert.NotNull(_context.Model.FindEntityType(typeof(IdentityRole<Guid>)));
     }
 
     [Fact]

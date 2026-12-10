@@ -41,16 +41,44 @@ jobs:
         run: dotnet format SDBkoll.slnx --verify-no-changes --no-restore
 
       - name: Build
+        id: build
         run: dotnet build SDBkoll.slnx --configuration Release --no-restore
 
       - name: Run tests
         run: dotnet test SDBkoll.slnx --configuration Release --no-build --verbosity normal
 
+      # The migration steps also run when the tests failed (the database tests fail too while a
+      # migration is missing), but only after a successful build.
+
       # Installs the tools listed in .config/dotnet-tools.json (dotnet-ef).
       - name: Restore .NET tools
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet tool restore
 
       # Fails if the EF Core model was changed without adding a migration.
       # Fix locally with: dotnet ef migrations add <Name> --project src/SDBkoll.Infrastructure --output-dir Persistence/Migrations
       - name: Check that migrations match the model
+        id: migrations
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet ef migrations has-pending-model-changes --project src/SDBkoll.Infrastructure --configuration Release --no-build
+
+      # When a migration is missing, let EF Core write it and attach it to the run as
+      # "missing-migration", so it can be reviewed, renamed and committed even without a local
+      # .NET setup. The run stays red until a migration is committed.
+      - name: Generate the missing migration (for review)
+        if: ${{ failure() && steps.migrations.outcome == 'failure' }}
+        run: |
+          dotnet ef migrations add GeneratedByCi --project src/SDBkoll.Infrastructure --configuration Release --no-build --output-dir Persistence/Migrations
+          # Also print the new files in the log, between markers, for tools that cannot download attachments.
+          for file in src/SDBkoll.Infrastructure/Persistence/Migrations/*_GeneratedByCi.cs src/SDBkoll.Infrastructure/Persistence/Migrations/SDBkollDbContextModelSnapshot.cs; do
+            echo "=====BEGIN $(basename "$file")====="
+            cat "$file"
+            echo "=====END $(basename "$file")====="
+          done
+
+      - name: Attach the generated migration
+        if: ${{ failure() && steps.migrations.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: missing-migration
+          path: src/SDBkoll.Infrastructure/Persistence/Migrations/
