@@ -15,6 +15,13 @@ internal static partial class StartupLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Storage: {Storage}")]
     public static partial void Storage(ILogger logger, string storage);
 
+    /// <summary>Logs that no database is configured, with the command that configures it.</summary>
+    /// <param name="logger">The logger to write to.</param>
+    [LoggerMessage(
+        Level = LogLevel.Critical,
+        Message = "No database is configured. SDBkoll needs PostgreSQL: start it with \"docker compose up -d\", then run: dotnet user-secrets set \"ConnectionStrings:SDBkoll\" \"Host=localhost;Port=5432;Database=kemikoll;Username=kemikoll;Password=<your password>\" --project src/SDBkoll.Web (see README, \"Local database\")")]
+    public static partial void NoDatabaseConfigured(ILogger logger);
+
     /// <summary>Logs that the connection string still has the app's old name (KemiKoll), with the fix.</summary>
     /// <param name="logger">The logger to write to.</param>
     [LoggerMessage(

@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **The database is now required** ([decision 0009](docs/decisions/0009-accounts-with-aspnet-core-identity.md)): without a connection string the app stops at startup with the command to configure it, instead of keeping data in memory. User accounts (next) need a database.
+
 ## [0.6.0] - 2026-12-09
 
 The app is now called SDBkoll. The original data sheet PDF is stored and can be opened,

@@ -18,8 +18,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 // Composition root: this is the only place that connects interfaces to implementations.
-// Storage: PostgreSQL when the connection string "SDBkoll" is configured
-// (in Development: User Secrets), otherwise in memory (data is lost on restart).
+// Storage: PostgreSQL, from the connection string "SDBkoll" (in Development: User Secrets).
+// The database is required (decision 0009): without it the app stops at startup with a clear message.
 // The app was called KemiKoll before; a connection string saved under the old name still works,
 // so an existing setup keeps its database after the rename (a warning at startup says how to update it).
 var connectionString = builder.Configuration.GetConnectionString("SDBkoll");
@@ -47,9 +47,14 @@ builder.Services.AddScoped<ExportInventory>();
 
 var app = builder.Build();
 
-StartupLog.Storage(
-    app.Logger,
-    string.IsNullOrWhiteSpace(connectionString) ? "in memory (data is lost on restart)" : "PostgreSQL");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    StartupLog.NoDatabaseConfigured(app.Logger);
+    Environment.ExitCode = 1;
+    return;
+}
+
+StartupLog.Storage(app.Logger, "PostgreSQL");
 if (usesOldConnectionStringName)
 {
     StartupLog.OldConnectionStringName(app.Logger);
