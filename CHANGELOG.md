@@ -6,7 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- User account tables of ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, …; migration `AddUserAccounts`), step 1b of accounts. No sign-in pages yet.
+- CI: when a migration is missing, EF Core generates it and CI attaches it (and prints it in the log) for review.
+
 ### Changed
+- Identity, EF Core and `dotnet-ef` updated to **10.0.16**, which fixes GHSA-47j5-f64q-w7xc in ASP.NET Core Identity.
 - **The database is now required** ([decision 0009](docs/decisions/0009-accounts-with-aspnet-core-identity.md)): without a connection string the app stops at startup with the command to configure it, instead of keeping data in memory. User accounts (next) need a database.
 
 ## [0.6.0] - 2026-12-09
