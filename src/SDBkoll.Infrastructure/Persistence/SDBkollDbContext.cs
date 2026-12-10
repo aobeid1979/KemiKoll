@@ -32,14 +32,14 @@ public sealed class SDBkollDbContext(DbContextOptions<SDBkollDbContext> options)
     public DbSet<StoredDataSheetFile> DataSheetFiles => Set<StoredDataSheetFile>();
 
     /// <inheritdoc />
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(modelBuilder);
+        ArgumentNullException.ThrowIfNull(builder);
 
         // The Identity tables first; then SDBkoll's own tables.
-        base.OnModelCreating(modelBuilder);
+        base.OnModelCreating(builder);
 
         // Applies every IEntityTypeConfiguration in this assembly.
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(SDBkollDbContext).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(SDBkollDbContext).Assembly);
     }
 }
