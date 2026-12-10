@@ -9,10 +9,10 @@
       makes every project (Web, tests) use the same, latest patch version,
       the same as the Design package below.
     -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
 
-    <!-- User accounts (decision 0009): ASP.NET Core Identity stored with EF Core. Same version as EF Core. -->
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+    <!-- User accounts (decision 0009): ASP.NET Core Identity stored with EF Core. Same version as EF Core; 10.0.16 fixes GHSA-47j5-f64q-w7xc. -->
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
 
     <!-- Reads the text of PDF files (safety data sheets). Apache-2.0 license. -->
     <PackageReference Include="PdfPig" Version="0.1.16" />
@@ -28,13 +28,13 @@
       which has known security holes (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7). Referencing the
       patched .NET 10 version directly makes every project use it. Remove when PDFsharp updates.
     -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
 
     <!--
       Needed only by the "dotnet ef" command-line tool to create migrations.
       PrivateAssets="all" keeps it out of the projects that reference Infrastructure (Web).
     -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
