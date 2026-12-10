@@ -43,7 +43,7 @@ uploads its data sheets as PDF files and an AI agent fills in the inventory.
 - **Export to Excel or PDF** (a printable kemikalieförteckning, A4 landscape with pictogram images).
   The export page lets you choose location, filter, search, revision / added / last edited date ranges, sorting and
   columns; it shows the dates your products have and counts the result before you download.
-- **PostgreSQL storage**: products and data sheets survive a restart. Without a database configured, data is kept in memory.
+- **PostgreSQL storage**: products, data sheets and their PDF files survive a restart.
 - Example data in Development mode when the inventory is empty.
 
 ## Tech stack
@@ -64,7 +64,7 @@ src/
                             safety data sheets, companies. Depends on nothing.
   SDBkoll.Application/     Use cases (add product, list products, add data sheet)
                             and storage interfaces. Depends on Domain only.
-  SDBkoll.Infrastructure/  Storage: PostgreSQL with EF Core (and in-memory versions),
+  SDBkoll.Infrastructure/  Storage: PostgreSQL with EF Core (in-memory versions only for tests),
                             database mapping and migrations.
   SDBkoll.Web/             Blazor UI and the composition root (Program.cs).
 tests/
@@ -91,8 +91,8 @@ Tip: `dotnet watch --project src/SDBkoll.Web` restarts automatically when you sa
 
 ### Local database (PostgreSQL in Docker)
 
-Docker is optional: without a database connection, the app keeps data in memory
-(lost on restart). With it, everything is stored in PostgreSQL.
+SDBkoll needs a PostgreSQL database; locally it runs in Docker. Without a database the app
+stops at startup and shows the command to configure it.
 
 Requirements: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
@@ -152,16 +152,11 @@ project folder, never in Git. Set it once (use the password from your `.env`):
 dotnet user-secrets set "ConnectionStrings:SDBkoll" "Host=localhost;Port=5432;Database=kemikoll;Username=kemikoll;Password=<your password>" --project src/SDBkoll.Web
 ```
 
-When the app starts, the log shows **`Storage: PostgreSQL`** (or `Storage: in memory` if no
-connection string is set). To go back to in-memory storage:
+When the app starts, the log shows **`Storage: PostgreSQL`**.
 
 At startup the app checks the database and stops with one clear message if it cannot be used:
 *Cannot reach the PostgreSQL database …* → start Docker and run `docker compose up -d`;
 *The database is missing these migrations …* → run `dotnet ef database update` (see above).
-
-```bash
-dotnet user-secrets remove "ConnectionStrings:SDBkoll" --project src/SDBkoll.Web
-```
 
 ## Contributing
 

@@ -53,7 +53,8 @@ The main feature: upload a safety data sheet, and the product is filled in.
 - [x] Data sheet sample library, and private checks of real PDFs (#49). Real data sheets are not published, because they belong to their manufacturers.
 - [ ] *Moved to later:* AI for the fields the rules cannot find
 
-## ⏭️ v0.7.0 — Companies and accounts
+## ⏭️ v0.7.0 — Companies and accounts ([decision 0009](decisions/0009-accounts-with-aspnet-core-identity.md))
+- [ ] The database is required (#51)
 - [ ] Sign in; one company with several users
 - [ ] Company settings, including its own review age
 - [ ] Each company sees only its own data
